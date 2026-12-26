@@ -122,4 +122,4 @@ Found a bug or have an idea? Use the feedback form on the website, or email [hel
 
 ## License
 
-[MIT](LICENSE). The game's data in `db/seeds` describes The Sims 4, which belongs to EA. The fonts have their own open licenses, in `app/assets/Fonts`.
+[MIT](LICENSE). The game's data in `db/seeds` describes The Sims 4, which belongs to EA. The fonts have their own open licenses in `app/assets/Fonts`.
