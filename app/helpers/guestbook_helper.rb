@@ -1,4 +1,9 @@
 module GuestbookHelper
+  NOTE_TILTS = 7
+
+  # How a note leans on the page. It's random, but always the same for the same note, so nothing jumps on a reload.
+  def note_tilt(note) = Random.new(note.id).rand(NOTE_TILTS)
+
   # The number as an old counter, such as 000142. Screen readers get the plain number.
   def visitor_digits(number)
     digits = number.to_s.rjust(6, "0").chars.map { |digit| tag.span(digit) }

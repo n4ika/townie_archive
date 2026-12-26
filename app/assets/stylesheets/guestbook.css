@@ -2,10 +2,19 @@
 .guestbook-top { padding-right: 3px; display: flex; align-items: center; justify-content: space-between; gap: 10px var(--space-5); }
 .guestbook-top .button { flex: none; }
 
-.guestbook-notes { padding-top: 8px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 26px 20px; }
+.guestbook-notes { padding: 12px 6px 8px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 34px 28px; }
 .guestbook-note { position: relative; padding: 20px 18px 14px; display: grid; gap: 10px; background: var(--paper); box-shadow: 4px 4px 0 var(--shadow-paper); color: var(--ink); }
 .guestbook-note > .tape { top: -10px; left: calc(50% - 39px); rotate: -2deg; background-color: rgb(255 255 255 / 72%); }
 .guestbook-note:nth-child(even) > .tape { rotate: 3deg; }
+
+/* Each note leans its own way, like a scrapbook. The classes come from note_tilt in GuestbookHelper. */
+.note-tilt-0 { rotate: -2.4deg; }
+.note-tilt-1 { rotate: 1.9deg; }
+.note-tilt-2 { rotate: -1.1deg; }
+.note-tilt-3 { rotate: 2.7deg; }
+.note-tilt-4 { rotate: -1.8deg; }
+.note-tilt-5 { rotate: 1.2deg; }
+.note-tilt-6 { rotate: -2.9deg; }
 .guestbook-message { font-family: var(--font-hand); font-size: 1.5rem; line-height: 1.15; overflow-wrap: anywhere; }
 .guestbook-note footer { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); font-size: var(--size-small); }
 .guestbook-note footer strong { min-width: 0; overflow-wrap: anywhere; }

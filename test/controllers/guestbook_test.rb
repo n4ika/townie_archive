@@ -21,6 +21,16 @@ class GuestbookTest < ActionDispatch::IntegrationTest
     assert_select "form[action^='/guestbook/']", 0
   end
 
+  test "each note leans its own way, and stays that way" do
+    8.times { |number| note(message: "Note #{number}", status: "showing") }
+    tilts = -> { get guestbook_notes_url; css_select(".guestbook-note").map { |note| note["class"][/note-tilt-[0-6]\b/] } }
+
+    first = tilts.call
+    assert_equal 8, first.compact.size
+    assert_operator first.uniq.size, :>, 1
+    assert_equal first, tilts.call
+  end
+
   test "visitors are asked to sign in before signing" do
     get new_guestbook_note_url
     assert_redirected_to new_session_url
