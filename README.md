@@ -38,7 +38,7 @@ Additionally: this website follows the game's rules when it comes to limits such
 ## Running it locally
 
 ```bash
-git clone https://github.com/nothingsrs/townie_archive.git
+git clone https://github.com/n4ika/townie_archive.git
 cd townie_archive
 bundle install
 bin/rails db:prepare
