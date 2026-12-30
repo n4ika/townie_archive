@@ -116,6 +116,12 @@
 /* Notes and descriptions on torn paper */
 .about-paper { width: 100%; }
 .about-paper .text-link { margin-top: 4px; display: inline-block; }
+/* A long note is cut on the page, and the whole note opens in a pop-up */
+.read-more { margin: 4px 14px 0 0; color: var(--blue); font-size: inherit; font-weight: var(--weight-bold); }
+.save-menu.whole-note { width: min(620px, calc(100vw - 32px)); }
+.whole-note .sidebar-heading { position: sticky; top: 0; display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
+.whole-note h2 { min-width: 0; font-size: 1.25rem; overflow-wrap: anywhere; }
+.whole-note .notes { padding: 16px 18px 20px; line-height: 1.55; }
 .paper-heading { margin-bottom: 5px; display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); }
 .paper-heading h2 { color: var(--handwriting-on-paper); font-family: var(--font-hand); font-size: 1.75rem; line-height: 1.1; }
 .paper-heading .text-link { flex: none; }

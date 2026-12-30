@@ -6,5 +6,5 @@
       <%= link_to notes.present? ? "Change" : "Write a note", path, class: "text-link", data: { turbo_frame: "modal" }, aria: { label: "Change notes" } %>
     <% end %>
   </div>
-  <p class="notes"><%= notes.presence || "Nothing written yet." %></p>
+  <%= render "shared/notes", notes: notes.presence || "Nothing written yet.", title: "Notes" %>
 </section>

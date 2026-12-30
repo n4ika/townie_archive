@@ -42,7 +42,7 @@
     <h2>About the club</h2>
     <%= link_to @club.description.present? ? "Change" : "Add description", edit_club_description_path(@club), class: "text-link", data: { turbo_frame: "modal" }, aria: { label: "Change description" } %>
   </div>
-  <p class="notes"><%= @club.description.presence || "Nothing written yet. What does this club do, and who is it for?" %></p>
+  <%= render "shared/notes", title: "About #{@club.name}", notes: @club.description.presence || "Nothing written yet. What does this club do, and who is it for?" %>
 </section>
 
 <div class="card-row card-row-even">
