@@ -19,6 +19,7 @@ module GuestbookHelper
   # The tabs on the pages only you can see
   def private_tabs
     { "Stats" => stats_path,
+      "Posts" => managed_posts_path,
       "Feedback (#{Feedback.status_open.count})" => feedback_reviews_path,
       "Guestbook (#{GuestbookNote.status_waiting.count})" => guestbook_reviews_path }
   end

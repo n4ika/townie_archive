@@ -1,0 +1,11 @@
+<%# What follows in the rest of the family. It's inside the pop-up's form, so the ticked boxes are sent with it. %>
+<%= turbo_frame_tag "family-changes" do %>
+  <% if @changes.any? %>
+    <%= hidden_field_tag :family_for, @relationship.relationship_type_id, id: nil %>
+    <% { "This also adds" => @changes.list.select(&:add?), "This also changes" => @changes.list.select(&:change?),
+         "This also removes" => @changes.list.select(&:remove?) }.each do |heading, list| %>
+      <%= render "sim_relationships/family_list", heading: heading, list: list if list.any? %>
+    <% end %>
+    <p class="dialog-hint">Untick anything that isn't true in your save. Relationships you've set yourself are never changed.</p>
+  <% end %>
+<% end %>

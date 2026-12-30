@@ -1,0 +1,10 @@
+<% content_for :title, "Favourite Sims videos · #{Site::NAME}" %>
+
+<header class="posts-top">
+  <%= render "shared/crumbs", trail: [ [ "Home", root_path ] ], name: "Favourite Sims videos" %>
+  <%= page_title "Favourite Sims videos" %>
+  <p>Every video of the week so far.</p>
+</header>
+
+<%= render "posts/list" %>
+<%= render "shared/short_pages", noun: "video", path: ->(page) { favourites_posts_path(page: page) } %>

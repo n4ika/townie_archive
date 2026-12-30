@@ -1,0 +1,28 @@
+/* Adding, changing and removing a relationship */
+
+/* Finding a Sim */
+.finder-heading { margin-bottom: calc(var(--space-2) * -1); font-family: var(--font-body); font-size: var(--size-small); font-weight: var(--weight-bold); }
+.finder-list { max-height: min(380px, 50dvh); margin: 0; padding: 0; overflow-y: auto; background: var(--surface-card); border: 1.5px solid var(--border-strong); list-style: none; }
+.finder-list li { padding: 8px 12px; display: flex; align-items: center; gap: 12px; }
+.finder-list li + li { border-top: 1px solid var(--border-default); }
+.finder-list li:hover { background: var(--surface-field-raised); }
+.finder-list[hidden], .finder-list li[hidden], .finder-heading[hidden] { display: none; }
+.finder-list div { flex: 1; min-width: 0; display: grid; overflow-wrap: anywhere; }
+.finder-list small { color: var(--text-muted); font-size: var(--size-caption); }
+.finder-list a { flex: none; padding: 6px 0; font-size: var(--size-small); font-weight: var(--weight-bold); }
+
+/* What follows in the rest of the family, on yellow paper */
+#family-changes { display: grid; gap: 10px; }
+#family-changes:not(:has(*)) { display: none; }
+.family-list { min-width: 0; margin: 0; padding: 12px 14px 14px; display: grid; gap: 10px; background: var(--yellow); border: 2px solid var(--ink); color: var(--ink); }
+.family-list legend { float: left; width: 100%; padding: 0; color: var(--ink); font-family: var(--font-hand); font-size: 1.5rem; line-height: 1.1; }
+.family-list legend + * { clear: both; }
+.family-list .checkbox { align-items: flex-start; }
+.family-list .checkbox input { background: #fff; border-color: var(--ink); }
+.family-list .checkbox input:checked::before { background: var(--handwriting-on-paper); }
+.family-list :is(label, strong, small) { display: block; min-width: 0; overflow-wrap: anywhere; }
+.family-list label { cursor: pointer; }
+.family-list small { font-size: var(--size-caption); }
+.family-list :focus-visible { outline-color: var(--blue); }
+
+.remove-relationship { margin-right: auto; }

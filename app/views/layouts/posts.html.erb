@@ -1,0 +1,14 @@
+<%# Posts: signed-in players keep the left column, and visitors get the same columns as the front page %>
+<% if authenticated? %>
+  <% content_for :own_heading, "yes" %>
+  <% content_for :heading do %><%= render "posts/types_row" %><% end %>
+  <%= render template: "layouts/sidebar" %>
+<% else %>
+  <% content_for :body do %>
+    <%= render layout: "shared/visitor_page" do %>
+      <%= render "posts/types_row" %>
+      <%= yield %>
+    <% end %>
+  <% end %>
+  <%= render template: "layouts/application" %>
+<% end %>

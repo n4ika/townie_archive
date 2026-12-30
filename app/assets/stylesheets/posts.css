@@ -1,0 +1,80 @@
+/* Posts: on the front page, in lists, on their own pages, and the form for writing them */
+.post-icon { flex: none; }
+
+/* Kinds of posts in a row. Visitors on a computer have the Browse posts box instead. */
+.types-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.types-row a { padding: 4px 10px 4px 6px; display: inline-flex; align-items: center; gap: 5px; background: var(--surface-card); border: 1.5px solid var(--border-strong); font-size: var(--size-small); }
+.types-row a:hover { background: var(--surface-field-raised); }
+.types-row a[aria-current] { background: var(--yellow); color: var(--ink); font-weight: var(--weight-bold); text-decoration: none; }
+.landing .types-row { display: none; }
+
+/* The front page */
+.posts-heading { padding: 0 4px; display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); }
+.posts-heading h2 { font-family: var(--font-hand); font-size: 1.875rem; line-height: 1; }
+.posts-heading a { font-size: var(--size-small); }
+.older-posts { font-weight: var(--weight-bold); text-align: center; }
+
+.post-card .card-heading:first-child { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-4); }
+.post-card h2 { min-width: 0; overflow-wrap: anywhere; }
+.post-card h2 a { color: inherit; text-decoration: none; }
+.post-card h2 a:hover { text-decoration: underline; }
+.post-card h2 a:focus-visible { outline-color: currentcolor; outline-offset: 1px; }
+.post-card .card-heading > span { flex: none; font-size: var(--size-caption); }
+.post-card-newest > .card-heading:first-child { background: var(--pink); color: var(--ink); }
+.post-start { display: flex; align-items: flex-start; gap: 14px; }
+.post-start p { flex: 1; min-width: 0; line-height: 1.5; overflow-wrap: anywhere; }
+.post-start .video, .post-thumbnail { flex: none; width: 190px; }
+.post-thumbnail { height: 107px; display: block; object-fit: cover; border: 2px solid var(--border-strong); }
+.post-footer { padding-top: 9px; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; border-top: 1px solid var(--border-default); font-size: var(--size-small); }
+
+.tracks { padding: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px 4px; list-style: none; }
+.tracks li { display: grid; justify-items: center; gap: 4px; font-size: var(--size-caption); font-weight: var(--weight-bold); text-align: center; }
+
+/* Videos */
+.video { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #1a1a1a; border: 2px solid var(--border-strong); }
+.video :is(button, img, iframe) { width: 100%; height: 100%; display: block; border: 0; }
+.video button { padding: 0; background: none; cursor: pointer; }
+.video img { object-fit: cover; }
+.video button:focus-visible { outline-offset: -5px; outline-color: #fff; }
+.video-play { position: absolute; top: calc(50% - 15px); left: calc(50% - 21px); width: 42px; height: 30px; display: grid; place-items: center; background: var(--pink); border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); }
+.video-play::before { content: ""; border-block: 7px solid transparent; border-left: 12px solid #fff; }
+.video button:hover .video-play { background: #ff77a5; }
+.dialog.video-dialog { width: 860px; padding-bottom: 20px; }
+
+/* Lists by month */
+.posts-top { padding: 2px 4px 0; display: grid; gap: 8px; }
+.posts-top h1 { overflow-wrap: anywhere; }
+.posts-title { display: flex; align-items: center; gap: 10px; }
+.card.post-list { padding-bottom: 0; gap: 0; }
+.post-list ul { margin: 0 calc(var(--card-space) * -1); padding: 0; list-style: none; }
+.post-list li { padding: 11px var(--card-space); display: flex; align-items: flex-start; gap: 12px; }
+.post-list li:nth-child(even) { background: var(--surface-field-raised); }
+.post-list time { flex: none; width: 46px; padding-top: 1px; color: var(--text-muted); font-size: var(--size-caption); }
+.post-list div { flex: 1; min-width: 0; display: grid; gap: 2px; overflow-wrap: anywhere; }
+.post-list strong { font-size: 1rem; line-height: 1.3; }
+.post-list small { color: var(--text-muted); font-size: var(--size-caption); }
+.post-list p { font-size: var(--size-small); }
+
+/* A post's own page */
+.card.info-text.post-text { overflow-wrap: anywhere; }
+.post-text > h2:first-child { margin: 0; padding: 0; background: none; color: inherit; font-size: 1.5rem; }
+.post-picture { max-width: 100%; height: auto; display: block; border: 2px solid var(--border-strong); }
+
+/* Writing one */
+.managed-top { padding-right: 3px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px var(--space-4); }
+.post-form { padding-right: 3px; }
+.post-form textarea { resize: vertical; line-height: 1.5; }
+.post-form-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: var(--space-4); }
+.post-form-actions { padding-bottom: 3px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 18px; }
+
+@media (max-width: 999px) {
+  .landing .types-row { display: flex; }
+}
+
+@media (max-width: 599px) {
+  .post-start:has(.video, .post-thumbnail) { display: grid; }
+  .post-start .video, .post-thumbnail { width: 100%; }
+  .post-thumbnail { height: auto; aspect-ratio: 16 / 9; }
+  .tracks { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .post-form-pair { grid-template-columns: minmax(0, 1fr); }
+}

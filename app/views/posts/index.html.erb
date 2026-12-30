@@ -1,0 +1,17 @@
+<% name = @kind ? Post::KINDS[@kind] : "All posts" %>
+<% about = @kind ? Post::ABOUT[@kind] : "Everything I've posted, newest first." %>
+<% path = @kind ? typed_posts_path(Post::SLUGS[@kind]) : posts_path %>
+<% content_for :title, "#{name} · #{Site::NAME}" %>
+<% content_for :head do %>
+  <meta name="description" content="<%= about %>">
+  <link rel="canonical" href="<%= request.base_url + path %><%= "?page=#{@page}" if @page > 1 %>">
+<% end %>
+
+<header class="posts-top">
+  <%= render "shared/crumbs", trail: [ [ "Home", root_path ] ], name: name %>
+  <div class="posts-title"><%= post_icon @kind || "all", 48 %><%= page_title name %></div>
+  <p><%= about %></p>
+</header>
+
+<%= render "posts/list" %>
+<%= render "shared/short_pages", noun: "post", path: ->(page) { "#{path}?page=#{page}" } %>

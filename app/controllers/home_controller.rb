@@ -17,6 +17,7 @@ class HomeController < ApplicationController
     return if authenticated?
 
     count_visit
+    @posts = Post.live.newest_first.with_attached_picture.limit(5)
     render :landing, layout: "landing"
   end
 end

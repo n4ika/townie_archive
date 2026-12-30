@@ -1,0 +1,30 @@
+<%# Step 1 of Add relationship: search for a Sim. In a big save, only their household shows until something is typed. %>
+<% near = @others.size <= 8 ? @others : @others.select { |other| @sim.household_id && other.household_id == @sim.household_id } %>
+<div class="form" data-controller="sim-finder">
+  <div class="field">
+    <label for="sim-search">Find a Sim</label>
+    <input type="search" id="sim-search" autocomplete="off" autofocus placeholder="Name or household" aria-describedby="sim-search-count"
+           data-sim-finder-target="search" data-action="sim-finder#filter keydown.enter->sim-finder#pick">
+  </div>
+
+  <% if near.any? && near.size < @others.size %>
+    <h3 class="finder-heading" data-sim-finder-target="heading">In <%= @sim.first_name %>'s household</h3>
+  <% end %>
+  <ul class="finder-list" data-sim-finder-target="list" <%= "hidden" if near.empty? %>>
+    <% @others.each do |other| %>
+      <% shown = near.include?(other) %>
+      <%= tag.li data: { sim_finder_target: "row", words: [ other.name, other.household&.name ].compact.join(" "), near: shown }, hidden: !shown do %>
+        <%= mini_photo(other) %>
+        <div>
+          <strong><%= other.name %></strong>
+          <small><%= [ sim_summary(other), other.household&.name ].compact.join(" · ") %></small>
+        </div>
+        <%= link_to "Choose", new_sim_relationship_path(@sim, other_sim_id: other.id), aria: { label: "Choose #{other.name}" } %>
+      <% end %>
+    <% end %>
+  </ul>
+  <p class="dialog-hint" id="sim-search-count" role="status" data-sim-finder-target="count">
+    <%= pluralize(@others.size, "Sim") %> to choose from.<%= " Type a name to see the rest." if near.size < @others.size %>
+  </p>
+  <p class="dialog-hint">Sims <%= @sim.first_name %> is already related to are still listed, for a second label such as Spouse and Best friend.</p>
+</div>

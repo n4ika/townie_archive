@@ -1,12 +1,15 @@
 require "test_helper"
 
 class UpdatesPageTest < ActionDispatch::IntegrationTest
-  test "anyone can read the updates" do
+  test "anyone can read the updates, which are posts" do
+    Post.create!(kind: "update", title: "Something new", body: "Look at it.", published: true, published_on: 2.days.ago)
+    Post.create!(kind: "thought", title: "Not an update", body: "Hm.", published: true, published_on: 2.days.ago)
     get updates_url
     assert_response :success
     assert_select "h1", "Updates"
     assert_select "section#next li", 4
-    assert_select "section#new article", minimum: 1
+    assert_select "section#new article h3", "Something new"
+    assert_select "section#new article", 1
   end
 
   test "the footer links to it" do

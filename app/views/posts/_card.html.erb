@@ -1,0 +1,23 @@
+<%# One post on the front page: its title and date, the start of it, and where to read the rest %>
+<article class="card post-card<%= " post-card-newest" if local_assigns[:newest] %>">
+  <div class="card-heading">
+    <h2><%= link_to post.title, post %></h2>
+    <span><%= post_date(post) %></span>
+  </div>
+
+  <div class="post-start">
+    <% if (picture = post.picture_address) %>
+      <%= image_tag picture, alt: "", class: "post-thumbnail", loading: "lazy", decoding: "async" %>
+    <% elsif post.video_id %>
+      <%= render "posts/video", post: post, popup: true %>
+    <% else %>
+      <%= post_icon post.kind, 48 %>
+    <% end %>
+    <p><%= post.summary %></p>
+  </div>
+
+  <footer class="post-footer">
+    <span class="text-muted">Filed under <%= link_to post.kind_name, typed_posts_path(post.slug) %></span>
+    <% if (action = post_action(post)) %><strong><%= action %></strong><% end %>
+  </footer>
+</article>

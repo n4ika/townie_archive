@@ -1,0 +1,12 @@
+<fieldset class="family-list">
+  <legend><%= heading %></legend>
+  <% list.each do |change| %>
+    <div class="checkbox">
+      <%= check_box_tag "family[]", change.key, true, id: "family-#{change.key}", data: { adds: change.add? } %>
+      <%= label_tag "family-#{change.key}" do %>
+        <strong><%= family_line(@changes, change) %></strong>
+        <% if (note = family_note(@changes, change)) %><small><%= note %></small><% end %>
+      <% end %>
+    </div>
+  <% end %>
+</fieldset>

@@ -15,6 +15,8 @@ class PagesController < ApplicationController
   def privacy
   end
 
+  # What's new comes from the Site updates posts
   def updates
+    @posts = Post.live.kind_update.newest_first.limit(10)
   end
 end

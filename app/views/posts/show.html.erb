@@ -1,0 +1,36 @@
+<% content_for :title, "#{@post.title} · #{Site::NAME}" %>
+<% content_for :head do %>
+  <meta name="description" content="<%= @post.summary.presence || @post.title %>">
+  <link rel="canonical" href="<%= post_url(@post) %>">
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="<%= Site::NAME %>">
+  <meta property="og:title" content="<%= @post.title %>">
+  <meta property="og:description" content="<%= @post.summary %>">
+<% end %>
+
+<header class="posts-top">
+  <%= render "shared/crumbs", trail: [ [ "Home", root_path ], [ @post.kind_name, typed_posts_path(@post.slug) ] ], name: @post.title %>
+  <h1><%= @post.title %></h1>
+  <p class="text-muted">
+    <%= post_date(@post) %>
+    <% if authenticated? && Current.user.admin? %>
+      · <%= link_to "Edit", edit_managed_post_path(@post) %><%= " · Not on the website yet" unless @post.live? %>
+    <% end %>
+  </p>
+</header>
+
+<article class="card info-text post-text">
+  <% if @post.video_id %>
+    <%= render "posts/video", post: @post %>
+    <% if @post.source_name %><p class="text-muted text-small">Video by <%= @post.source_name %></p><% end %>
+  <% end %>
+  <% if (picture = @post.picture_address) %>
+    <%= image_tag picture, alt: "", class: "post-picture", decoding: "async" %>
+  <% end %>
+  <%= post_body(@post) %>
+  <% if @post.source_url %>
+    <p><%= outside_link(@post.source_name ? "Read it on #{@post.source_name}" : "Open the link", @post.source_url, class: "button button-yellow") %></p>
+  <% end %>
+</article>
+
+<p><%= link_to "More #{@post.kind_name.downcase_first}", typed_posts_path(@post.slug) %></p>

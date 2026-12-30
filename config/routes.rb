@@ -8,6 +8,15 @@ Rails.application.routes.draw do
 
   root "home#index"
 
+  # The posts on the front page. Writing them is under Behind the scenes.
+  resources :posts, only: %i[index show] do
+    collection do
+      get "type/:type", action: :index, as: :typed, constraints: { type: /[a-z-]+/ }
+      get :favourites
+    end
+  end
+  resources :managed_posts, path: "stats/posts", except: :show
+
   resource :registration, only: %i[new create]
   resource :session
   resources :passwords, param: :token

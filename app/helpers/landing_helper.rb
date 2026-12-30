@@ -3,17 +3,21 @@ module LandingHelper
   LANDING_DESCRIPTION = "Keep track of your Sims 4 households, Sims, lots, clubs, dynasties, and the mods and CC each save needs. " \
                         "Free, with no ads, in your browser. Nothing to install."
 
-  # The three newest things on the Updates page, for the What's new box. When you add an update there, add it here too.
-  WHATS_NEW = [
-    [ Date.new(2026, 12, 26), "More themes", "New colors, backgrounds and letters, and a banner to match." ],
-    [ Date.new(2026, 12, 25), "A new look", "Photos, themes and a guestbook." ],
-    [ Date.new(2026, 12, 24), "#{Site::NAME} is live", "Track your saves, import a spreadsheet, export a backup." ]
+  # For the "Try this!" paper. One shows at random, and "Give me another idea" goes through the rest. Add as many as you like.
+  IDEAS = [
+    "Pick the townie you know the least about. Give them a home, a job and one grudge.",
+    "Let your messiest household host dinner for your tidiest one.",
+    "Move someone into the smallest empty lot you have, with only §2,000.",
+    "Find a Sim with no friends and don't stop until they have three.",
+    "Give a teen the career their parents would hate.",
+    "Open a small business that only makes sense in this neighbourhood.",
+    "Send two rivals on vacation together. See who comes home happy.",
+    "Rebuild the lot you always scroll past.",
+    "Start a club for something nobody in town is good at.",
+    "Choose a new heir by whoever walks past the house next.",
+    "Play the household you've left alone the longest, for one full week.",
+    "Let an elder finish something they started as a teen."
   ].freeze
-
-  COMING_UP = [ "Story progression and a gameplay diary", "A second part-time job", "A second degree", "Sign in with Google" ].freeze
-
-  # The "new!" sticker comes off after a month
-  def fresh_update?(date) = date > 30.days.ago.to_date
 
   # Set Site::KOFI_URL once the Ko-fi page exists. Until then, Ko-fi buttons and the blurb stay hidden.
   def kofi_url

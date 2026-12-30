@@ -1,0 +1,15 @@
+<%= render "stats/tabs" %>
+
+<div class="managed-top">
+  <p class="text-muted">What you post here goes on the front page.</p>
+  <%= link_to "Write a post", new_managed_post_path, class: "button button-primary" %>
+</div>
+
+<%= render "managed_posts/table", title: "Drafts", posts: @drafts if @drafts.any? %>
+<% if @posts.any? %>
+  <%= render "managed_posts/table", title: "On the website", posts: @posts %>
+<% else %>
+  <p class="text-muted">Nothing posted yet.</p>
+<% end %>
+
+<%= render "shared/short_pages", noun: "post", path: ->(page) { managed_posts_path(page: page) } %>

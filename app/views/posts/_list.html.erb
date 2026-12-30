@@ -1,0 +1,25 @@
+<%# Posts by month, newest first %>
+<% if @posts.any? %>
+  <% @posts.group_by { |post| post.published_on.beginning_of_month }.each do |month, posts| %>
+    <section class="card post-list">
+      <h2><%= month.strftime("%B %Y") %></h2>
+      <ul>
+        <% posts.each do |post| %>
+          <li>
+            <time datetime="<%= post.published_on.iso8601 %>"><%= post.published_on.strftime("%b %-d") %></time>
+            <div>
+              <strong><%= link_to post.title, post %></strong>
+              <% if post.source_name %><small><%= "Video by " if post.video_id %><%= post.source_name %></small><% end %>
+              <p><%= post.summary.truncate(140, separator: " ") %></p>
+            </div>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
+<% else %>
+  <div class="empty-state">
+    <strong>Nothing here yet</strong>
+    <p>Check back soon, or <%= link_to "see all posts", posts_path %>.</p>
+  </div>
+<% end %>

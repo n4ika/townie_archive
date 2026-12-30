@@ -19,36 +19,16 @@
 <section id="new" class="card updates-card">
   <h2>What's new</h2>
 
-  <article class="update-entry">
-    <p class="text-muted text-small">Dec 26, 2025</p>
-    <h3>More themes, and a banner to match</h3>
-    <p>Change theme has four new colors, bakcgrounds, and title letters, including Cyberpunk, Clouds, and Neon. The banner now follows the team you set, in light and dark mode.</p>
-  </article>
-
-  <article class="update-entry">
-    <p class="text-muted text-small">Dec 25, 2026</p>
-    <h3>A new look, with photos and a guestbook</h3>
-    <p>The whole website looks like the old internet now. Add photos to your pages, pick a theme with your own colors, background and title letters, and sign the guestbook.</p>
-  </article>
-
-  <article class="update-entry">
-    <p class="text-muted text-small">Dec 24, 2026</p>
-    <h3>Bigger dashboard</h3>
-    <p>New cards for traits, skills, small businesses and rentals, "Show all" lists, and jump links to each section.</p>
-  </article>
-
-  <article class="update-entry">
-    <p class="text-muted text-small">Dec 24, 2026</p>
-    <h3>Traits, skills and relationships</h3>
-    <p>Sims now have traits, skill levels and relationships. All three come along in imports and exports.</p>
-  </article>
-
-  <article class="update-entry">
-    <p class="text-muted text-small">Dec 24, 2026</p>
-    <h3><%= Site::NAME %> is live</h3>
-    <p>Track households, Sims, lots, clubs, dynasties, and the mods and CC each save needs. Import from a spreadsheet, and export a backup any time.</p>
-  </article>
+  <% @posts.each do |post| %>
+    <article class="update-entry">
+      <p class="text-muted text-small"><%= post_date(post) %></p>
+      <h3><%= link_to_if post.more?, post.title, post %></h3>
+      <p><%= post.summary %></p>
+    </article>
+  <% end %>
 </section>
+
+<p><%= link_to "All site updates", typed_posts_path("site-updates") %></p>
 
 <% if kofi_url %>
   <section id="support" class="torn-paper paper-light-pink">

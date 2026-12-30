@@ -1,0 +1,7 @@
+<%# A YouTube video. Only its picture loads until someone presses play. With popup: true it plays in a pop-up, for small spaces. %>
+<div class="video" data-controller="video" data-video-id-value="<%= post.video_id %>" data-video-title-value="<%= post.title %>" data-video-popup-value="<%= local_assigns.fetch(:popup, false) %>">
+  <button type="button" data-action="video#play" aria-label="Play <%= post.title %>">
+    <%= tag.img src: "https://i.ytimg.com/vi/#{post.video_id}/hqdefault.jpg", alt: "", width: 480, height: 360, loading: "lazy", referrerpolicy: "no-referrer" %>
+    <span class="video-play" aria-hidden="true"></span>
+  </button>
+</div>

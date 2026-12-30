@@ -1,0 +1,6 @@
+<%# Every kind of post in a row, where there's no room for the Browse posts box %>
+<nav class="types-row" aria-label="Kinds of posts">
+  <% post_types.each do |name, kind, path| %>
+    <%= link_to path, aria: { current: ("page" if current_page?(path)) } do %><%= post_icon kind, 20 %> <%= name %><% end %>
+  <% end %>
+</nav>

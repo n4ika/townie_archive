@@ -1,0 +1,20 @@
+<% other = @relationship.other_than(@sim) %>
+<%= render "shared/modal", title: "Remove relationship?", subtitle: "#{@sim.name} and #{other.name}" do %>
+  <%= form_with url: sim_relationship_path(@sim, @relationship), method: :patch, class: "form" do |form| %>
+    <%= hidden_field_tag :remove, "1", id: nil %>
+    <p><%= other.first_name %> will no longer be <%= @sim.first_name %>'s <%= @relationship.label_for(@sim).downcase %>. This comes off both their pages.</p>
+
+    <% if @changes.any? %>
+      <%= hidden_field_tag :family_for, "removal", id: nil %>
+      <% removed, changed = @changes.list.partition(&:remove?) %>
+      <%= render "sim_relationships/family_list", heading: "Added because of this one", list: removed if removed.any? %>
+      <%= render "sim_relationships/family_list", heading: "This also changes", list: changed if changed.any? %>
+      <p class="dialog-hint">Ticked relationships go too. Untick any you'd like to keep as they are.</p>
+    <% end %>
+
+    <div class="dialog-actions">
+      <%= link_to "Back", edit_sim_relationship_path(@sim, @relationship), class: "button button-secondary" %>
+      <%= form.submit "Remove", class: "button button-danger" %>
+    </div>
+  <% end %>
+<% end %>

@@ -1,0 +1,15 @@
+<section class="card post-list">
+  <h2><%= title %></h2>
+  <ul>
+    <% posts.each do |post| %>
+      <li>
+        <time datetime="<%= post.published_on.iso8601 %>"><%= post.published_on.strftime("%b %-d") %></time>
+        <div>
+          <strong><%= link_to post.title, post %></strong>
+          <small><%= post.kind_name %><%= " · Favourite video" if post.favourite? %><%= " · Shows on #{post.published_on.to_fs(:long)}" if post.published? && !post.live? %></small>
+        </div>
+        <%= link_to "Edit", edit_managed_post_path(post), aria: { label: "Edit #{post.title}" } %>
+      </li>
+    <% end %>
+  </ul>
+</section>

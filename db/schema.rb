@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_30_000100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_30_000200) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -341,6 +341,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_000100) do
     t.integer "focus_y", default: 50, null: false
     t.index ["game_save_id"], name: "index_photos_on_game_save_id"
     t.index ["record_type", "record_id"], name: "index_photos_on_record", unique: true
+  end
+
+  create_table "posts", force: :cascade do |t|
+    t.string "title", null: false
+    t.string "kind", null: false
+    t.text "body", default: "", null: false
+    t.string "source_name"
+    t.string "source_url"
+    t.string "video_url"
+    t.boolean "favourite", default: false, null: false
+    t.boolean "published", default: false, null: false
+    t.date "published_on", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["published", "published_on"], name: "index_posts_on_published_and_published_on"
   end
 
   create_table "relationship_types", force: :cascade do |t|

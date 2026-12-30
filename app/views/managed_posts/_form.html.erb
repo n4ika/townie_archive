@@ -1,0 +1,72 @@
+<%= form_with model: post, url: post.persisted? ? managed_post_path(post) : managed_posts_path, class: "form post-form" do |form| %>
+  <% if post.errors.any? %>
+    <ul role="alert" class="form-errors">
+      <% post.errors.full_messages.each do |message| %><li><%= message %></li><% end %>
+    </ul>
+  <% end %>
+
+  <div class="field">
+    <%= form.label :title %>
+    <%= form.text_field :title, required: true, maxlength: 150 %>
+  </div>
+
+  <div class="post-form-pair">
+    <div class="field">
+      <%= form.label :kind, "Type" %>
+      <%= form.select :kind, Post::KINDS.invert.to_a %>
+    </div>
+    <div class="field">
+      <%= form.label :published_on, "Date" %>
+      <%= form.date_field :published_on, required: true %>
+      <small>A later date holds it back until that day.</small>
+    </div>
+  </div>
+
+  <div class="field">
+    <%= form.label :body, "Post" %>
+    <%= form.text_area :body, rows: 12 %>
+    <small>The first paragraph shows on the front page. You can use **bold**, *italic*, ## Heading, - lists, and [words](https://address) for links.</small>
+  </div>
+
+  <div class="post-form-pair">
+    <div class="field">
+      <%= form.label :source_url, "Link (optional)" %>
+      <%= form.url_field :source_url, placeholder: "https://" %>
+      <small>For something you found on another website.</small>
+    </div>
+    <div class="field">
+      <%= form.label :source_name, "Where it's from (optional)" %>
+      <%= form.text_field :source_name, maxlength: 80, placeholder: "Pleasant Sims" %>
+      <small>The website, or whoever made the video.</small>
+    </div>
+  </div>
+
+  <div class="field">
+    <%= form.label :video_url, "YouTube link (optional)" %>
+    <%= form.url_field :video_url, placeholder: "https://www.youtube.com/watch?v=" %>
+  </div>
+  <div class="checkbox">
+    <%= form.check_box :favourite %>
+    <%= form.label :favourite, "Make this the favourite video of the week" %>
+  </div>
+
+  <% if Photo.on? %>
+    <div class="field">
+      <%= form.label :picture, "Picture (optional)" %>
+      <%= form.file_field :picture, accept: Post::PICTURE_TYPES.join(",") %>
+      <small>JPG, PNG or WebP, up to 5 MB.</small>
+    </div>
+    <% if post.picture.attached? && post.picture.blob.persisted? %>
+      <div class="checkbox">
+        <%= form.check_box :remove_picture %>
+        <%= form.label :remove_picture, "Remove the picture it has now" %>
+      </div>
+    <% end %>
+  <% end %>
+
+  <div class="post-form-actions">
+    <%= form.submit post.published? ? "Save changes" : "Post it", class: "button button-primary", name: nil %>
+    <%= form.button post.published? ? "Take it down, and keep it as a draft" : "Save as a draft", name: "draft", value: "1", class: "button button-secondary" %>
+    <%= link_to "Cancel", managed_posts_path %>
+  </div>
+<% end %>
