@@ -11,7 +11,7 @@
 [data-colors="cocoa"], :root:has(.look-page[data-colors="cocoa"]) { --main: #5b3423; --second: #1f5f5b; --light-one: #f2cfa0; --light-two: #bfe3d0; --bright: #72cbc1; }
 [data-colors="newsprint"], :root:has(.look-page[data-colors="newsprint"]) { --main: #2b2b2b; --second: #5c5c5c; --light-one: #e2e2de; --light-two: #c9c9c4; --bright: #a9a9a4; }
 [data-colors="cyberpunk"], :root:has(.look-page[data-colors="cyberpunk"]) { --main: #2a1160; --second: #a3006f; --light-one: #66f0ff; --light-two: #f4ff52; --bright: #ff6bea; }
-[data-colors="periwinkle"], :root:has(.look-page[data-colors="periwinkle"]) { --main: #3f449f; --second: #8a2f6b; --light-one: #c5cdff; --light-two: #ffe9a3; --bright: #93a0ff; }
+[data-colors="periwinkle"], :root:has(.look-page[data-colors="periwinkle"]) { --main: #1f5f96; --second: #a13d63; --light-one: #cbe7fb; --light-two: #fff0b8; --bright: #93cdf6; }
 [data-colors="bubblegum"], :root:has(.look-page[data-colors="bubblegum"]) { --main: #ab2a5e; --second: #7a48a8; --light-one: #ffd1e3; --light-two: #e9deff; --bright: #ffa6cb; }
 
 /* Every other theme swaps the website's own colors for its own. Stickers and warnings stay as they are. */
@@ -37,7 +37,7 @@
   --lilac: color-mix(in srgb, var(--light-two) 62%, #fff);
   --light-pink: color-mix(in srgb, var(--bright) 48%, #fff);
 }
-/* Bubblegum is the pastel one: a pale pink page, and pink and lilac title bars with dark plum words. */
+/* Two are pastel, with pale pages and dark words on the title bars. Bubblegum is pink and lilac, and Periwinkle is baby blue and butter yellow. */
 :root:has(.look-page[data-colors="bubblegum"]) {
   --backdrop: light-dark(#ffd3e4, #3a1629);
   --surface-page: light-dark(#fff7fa, #1d151a);
@@ -49,7 +49,18 @@
   --border-field: light-dark(#5c1a3c, #ffd1e3);
 }
 .look-page[data-colors="bubblegum"] .card-second.card-second { --bar: #d9c7ff; }
-.look-page[data-colors="bubblegum"] .dialog-close.dialog-close:focus-visible { outline-color: var(--bar-text); }
+:root:has(.look-page[data-colors="periwinkle"]) {
+  --backdrop: light-dark(#c4e3fa, #12293d);
+  --surface-page: light-dark(#f5fbff, #14191e);
+  --backdrop-dots: light-dark(#eef8ff, #29567b);
+  --bar: #a9d8f8;
+  --bar-text: #10324e;
+  --bar-muted: #24506f;
+  --border-strong: light-dark(#1c4668, #cbe7fb);
+  --border-field: light-dark(#1c4668, #cbe7fb);
+}
+.look-page[data-colors="periwinkle"] .card-second.card-second { --bar: #ffe79c; }
+.look-page:is([data-colors="bubblegum"], [data-colors="periwinkle"]) .dialog-close.dialog-close:focus-visible { outline-color: var(--bar-text); }
 
 .look-page:not([data-colors="standard"]) .button-primary:hover { background: color-mix(in srgb, var(--pink) 75%, #fff); }
 .look-page:not([data-colors="standard"]) .button-yellow:hover { background: color-mix(in srgb, var(--yellow) 65%, #fff); }
@@ -155,6 +166,7 @@
 .look-swatch[data-colors] i:nth-child(3) { background: var(--light-one); }
 .look-swatch[data-colors] i:nth-child(4) { background: var(--light-two); }
 .look-swatch[data-colors="bubblegum"] i:first-child { background: #ffb3d1; }
+.look-swatch[data-colors="periwinkle"] i:first-child { background: #a9d8f8; }
 
 .look-swatch[data-background] { background: var(--main); }
 .look-swatch[data-background]::before { content: ""; position: absolute; inset: 0; background: color-mix(in srgb, var(--main) 62%, #fff); mask: var(--pattern); mask-size: 24px 24px; }
