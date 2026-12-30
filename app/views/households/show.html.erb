@@ -17,6 +17,7 @@
   <p class="chips">
     <span class="chip <%= household_type_chip(@household) %>"><%= household_type_name(@household) %></span>
     <span class="chip chip-teal">Generation <%= @household.generation %></span>
+    <%= render "households/status", household: @household %>
   </p>
   <p><%= member_summary(@household) %>, <%= home ? "living at #{home_name(@household)} in #{home.world.name}" : "without a home" %>.</p>
   <%= render "shared/about_paper", notes: @household.notes, path: notes_path if @household.notes.present? %>
@@ -47,6 +48,7 @@
           "Generation" => @household.generation,
           "EA family" => @household.ea_family? ? "Yes" : "No",
           "Members" => member_summary(@household),
+          "Status" => (@household.status.humanize unless @household.status_playing?),
           "Creator" => @household.creator %>
   </section>
 

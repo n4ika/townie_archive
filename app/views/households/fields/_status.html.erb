@@ -1,0 +1,5 @@
+<div class="field">
+  <%= form.label :status, "Status" %>
+  <%= form.select :status, household_status_options, {}, aria: { describedby: "status-hint" } %>
+  <small id="status-hint">Pause a household you're taking a break from. Finish one when its story is over. Nothing else changes.</small>
+</div>

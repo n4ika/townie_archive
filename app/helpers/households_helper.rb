@@ -45,6 +45,9 @@ module HouseholdsHelper
 
   def household_type_chip(household) = TYPE_CHIPS[household.household_type]
 
+  # [ "Playing", "playing" ] and the rest
+  def household_status_options = Household.statuses.keys.map { |status| [ status.humanize, status ] }
+
   def species_options
     Pet.species.keys.map { |species| [ species.humanize, species ] }
   end

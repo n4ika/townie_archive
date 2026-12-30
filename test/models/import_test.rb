@@ -56,6 +56,13 @@ class ImportTest < ActiveSupport::TestCase
     assert_equal [ "FernBuilds", "Willow Crafts" ], [ @save.sims.sole.creator, @save.households.sole.creator ]
   end
 
+  test "a household's status comes in, and is Playing without one" do
+    import = start("Households" => [ [ "Household name", "Status" ], [ "One", "paused" ], [ "Two", "Retired" ], [ "Three", nil ], [ "Four", "Bored" ] ])
+    assert_match(/“Bored” isn't recognized. It will be Playing./, import.plan.problems.sole.text)
+    import.plan.save!
+    assert_equal({ "One" => "paused", "Two" => "finished", "Three" => "playing", "Four" => "playing" }, @save.households.to_h { |household| [ household.name, household.status ] })
+  end
+
   test "an export brings back who made each lot" do
     fill_the_first_save
     import_tabs(tabs_of(game_saves(:one))).plan.save!
@@ -239,7 +246,7 @@ class ImportTest < ActiveSupport::TestCase
   def fill_the_first_save
     save, lot, odessa, mira = game_saves(:one), save_lots(:crick_cabana), sims(:odessa), sims(:mira)
     lot.update!(name: "The Nook", lot_type: lot_types(:rental), build_status: "completed", value: 48_000, notes: "Two\nfloors", creator: "FernBuilds", owner: households(:vatore))
-    households(:willow_fen).update!(creator: "Willow Crafts")
+    households(:willow_fen).update!(creator: "Willow Crafts", status: "finished")
     odessa.update!(creator: "Willow Crafts")
     lot.units.create!(name: "Unit 2", value: 20_000, rent_per_day: 65, lease_days: 7, rating: 3, rules: [ "No Pets", "No Ghosts" ])
     households(:willow_fen).update!(home_choice: "unit-#{lot.units.create!(name: "Unit 1").id}")

@@ -1,0 +1,2 @@
+<%# Only for households that are paused or finished, so players who don't use this never see it %>
+<% unless household.status_playing? %><span class="chip"><%= household.status.humanize %></span><% end %>

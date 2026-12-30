@@ -17,7 +17,7 @@
   <% end %>
 <% else %>
   <%= render "households/stats", households: @households %>
-  <%= render "households/filters", filters: @filters, generations: @households.distinct.order(:generation).pluck(:generation) %>
+  <%= render "households/filters", households: @households, filters: @filters, generations: @households.distinct.order(:generation).pluck(:generation) %>
 
   <%= render "shared/list_card", frame: "household-list", title: "Household directory", noun: "household",
         path: ->(page) { households_path(@filters.merge(page: page)) }, clear_path: households_path,

@@ -21,6 +21,9 @@ class Household < ApplicationRecord
   has_many :pets, -> { order(:created_at) }, dependent: :destroy
   has_many :sims, -> { order(:created_at, :id) }, dependent: :nullify
 
+  # Only a label for the player. A paused or finished household still counts everywhere.
+  enum :status, { playing: "playing", paused: "paused", finished: "finished" }, prefix: true, validate: true
+
   scope :by_name, -> { order(arel_table[:name].lower, :id) }
   scope :on_a_lot, -> { where.not(save_lot_id: nil) }
 
@@ -58,6 +61,7 @@ class Household < ApplicationRecord
     households = households.of_type(filters[:type]) if filters[:type].present?
     households = households.where(generation: filters[:generation]) if filters[:generation].present?
     households = households.where(ea_family: filters[:ea_family] == "yes") if filters[:ea_family].present?
+    households = households.where(status: filters[:status]) if filters[:status].present?
 
     case filters[:home]
     when "yes" then households.on_a_lot

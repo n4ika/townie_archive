@@ -68,6 +68,7 @@ class ImportPlan
       game_save: @save, name: name, funds: number(row, "funds", 0..Household::MAX_FUNDS, "Funds"),
       generation: number(row, "generation", 1..Household::MAX_GENERATION, "Generation", otherwise: "It will be 1.") || 1,
       roommates: yes?(row, "roommates", "Roommates"), ea_family: yes?(row, "ea_family", "EA family"),
+      status: choice(row, "status", "Status", household_statuses, otherwise: "It will be Playing.") || "playing",
       creator: row["creator"], notes: row["notes"]
     )
     return unless valid?(row, household)

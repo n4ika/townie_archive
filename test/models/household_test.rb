@@ -38,6 +38,16 @@ class HouseholdTest < ActiveSupport::TestCase
     assert_not @household.update(generation: 0)
   end
 
+  test "a household is being played until the player pauses or finishes it" do
+    all = game_saves(:one).households
+    assert all.all?(&:status_playing?)
+
+    @household.update!(status: "paused")
+    assert_equal [ @household ], all.matching(status: "paused")
+    assert_not_includes all.matching(status: "playing"), @household
+    assert_not @household.update(status: "bored")
+  end
+
   test "filters can be combined" do
     @household.update!(save_lot: @lot)
     all = game_saves(:one).households

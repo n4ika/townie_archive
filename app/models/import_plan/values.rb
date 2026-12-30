@@ -7,6 +7,7 @@ module ImportPlan::Values
   def ages = @ages ||= labels(Sim.ages.keys).merge(AGE_NAMES)
   def life_states = @life_states ||= Sim::LIFE_STATES.index_by { |name| Import.simplify(name) }.merge("human" => "Sim")
   def species_names = @species_names ||= labels(Pet.species.keys)
+  def household_statuses = @household_statuses ||= labels(Household.statuses.keys).merge("active" => "playing", "onhold" => "paused", "retired" => "finished", "done" => "finished")
   def careers = @careers ||= Career.order(:name).index_by { |career| Import.simplify(career.name) }.merge("nocareer" => false, "none" => false, "unemployed" => false)
   def activities = @activities ||= Career.activities.order(:name).index_by { |activity| Import.simplify(activity.name) }
   def university_statuses = @university_statuses ||= labels(Sim.university_statuses.keys).merge("student" => "enrolled", "yes" => "enrolled", "no" => "not_enrolled", "graduate" => "graduated")

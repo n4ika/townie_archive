@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_30_000300) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_30_000400) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -219,6 +219,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_000300) do
     t.datetime "updated_at", null: false
     t.bigint "unit_id"
     t.string "creator"
+    t.string "status", default: "playing", null: false
     t.index ["game_save_id"], name: "index_households_on_game_save_id"
     t.index ["save_lot_id"], name: "index_households_on_save_lot_id", unique: true, where: "(unit_id IS NULL)"
     t.index ["unit_id"], name: "index_households_on_unit_id", unique: true

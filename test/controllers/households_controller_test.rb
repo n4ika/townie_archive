@@ -37,6 +37,33 @@ class HouseholdsControllerTest < ActionDispatch::IntegrationTest
     assert_select "[role=status]", "1 household"
   end
 
+  test "status stays out of the way until a household is paused or finished" do
+    get households_url
+    assert_select "select[name=status]", 0
+    assert_select "tbody th .chip", 0
+    get household_url(@household)
+    assert_select ".facts dt", text: "Status", count: 0
+
+    patch household_section_url(@household, "basics"), params: { household: { status: "paused" } }
+    get household_url(@household)
+    assert_select ".record-heading .chip", "Paused"
+    assert_select ".facts div", /Status\s*Paused/
+
+    get households_url
+    assert_select "select[name=status] option", "Finished"
+    assert_select "tbody th .chip", "Paused"
+    get households_url, params: { status: "playing" }
+    assert_select "tbody th a", text: @household.name, count: 0
+    assert_select "tbody th a", "Vatore household"
+  end
+
+  test "the basics pop-up and a new household can set the status" do
+    get edit_household_section_url(@household, "basics"), headers: { "Turbo-Frame" => "modal" }
+    assert_select "dialog select[name='household[status]'] option[selected]", "Playing"
+    get new_household_url, headers: { "Turbo-Frame" => "modal" }
+    assert_select "dialog select[name='household[status]']", 1
+  end
+
   test "splits a long list into pages" do
     10.times { |n| game_saves(:one).households.create!(name: "Family #{n}") }
 

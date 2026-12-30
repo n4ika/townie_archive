@@ -1,4 +1,6 @@
-<%= render layout: "shared/find_card", locals: { title: "Find a household", search: "Search households", path: households_path, frame: "household-list", filters: filters, columns: 5 } do |form| %>
+<%# The Status menu only shows once a household is paused or finished %>
+<% by_status = filters[:status].present? || households.where.not(status: "playing").exists? %>
+<%= render layout: "shared/find_card", locals: { title: "Find a household", search: "Search households", path: households_path, frame: "household-list", filters: filters, columns: by_status ? 3 : 5 } do |form| %>
   <div class="field">
     <%= form.label :world, "World" %>
     <%= form.select :world, options_for_select(World.order(:name).pluck(:name, :id), filters[:world].to_i), include_blank: "All" %>
@@ -23,4 +25,11 @@
     <%= form.label :home, "Lot" %>
     <%= form.select :home, options_for_select([ [ "On a lot", "yes" ], [ "Townie", "no" ] ], filters[:home]), include_blank: "Any" %>
   </div>
+
+  <% if by_status %>
+    <div class="field">
+      <%= form.label :status, "Status" %>
+      <%= form.select :status, options_for_select(household_status_options, filters[:status]), include_blank: "Any" %>
+    </div>
+  <% end %>
 <% end %>

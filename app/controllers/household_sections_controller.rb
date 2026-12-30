@@ -2,7 +2,7 @@
 class HouseholdSectionsController < ApplicationController
   include SidebarLayout
 
-  SECTIONS = { "basics" => %i[generation ea_family roommates creator], "finances" => %i[funds], "home" => %i[home_choice], "notes" => %i[notes] }.freeze
+  SECTIONS = { "basics" => %i[generation ea_family roommates status creator], "finances" => %i[funds], "home" => %i[home_choice], "notes" => %i[notes] }.freeze
   TITLES = { "basics" => "Change the basics", "finances" => "Change funds", "home" => "Change home", "notes" => "Change notes" }.freeze
   NOTICES = { "basics" => "Changes saved.", "finances" => "Funds saved.", "home" => "Home saved.", "notes" => "Notes saved." }.freeze
 

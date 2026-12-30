@@ -2,7 +2,7 @@ class HouseholdsController < ApplicationController
   include SidebarLayout
   include Pagination
 
-  FILTERS = %i[q world type generation ea_family home].freeze
+  FILTERS = %i[q world type generation ea_family home status].freeze
 
   before_action :set_household, except: %i[index new create]
 
@@ -60,6 +60,6 @@ class HouseholdsController < ApplicationController
   end
 
   def household_params
-    params.expect(household: %i[name home_choice funds generation ea_family roommates gallery_url creator notes])
+    params.expect(household: %i[name home_choice funds generation ea_family roommates status gallery_url creator notes])
   end
 end
