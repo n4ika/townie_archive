@@ -61,7 +61,7 @@
 
     <main class="landing-main"><%= yield %></main>
 
-    <aside class="landing-right" aria-label="Video of the week, an idea, and support">
+    <aside class="landing-right" aria-label="Video of the week, what's new, and support">
       <% if (video = Post.favourite_video) %>
         <section class="side-box video-of-the-week">
           <h2 class="side-title">Favourite Sims video of the week</h2>
@@ -70,6 +70,25 @@
             <strong><%= link_to video.title, video %></strong>
             <% if video.source_name %><span class="text-muted">by <%= video.source_name %></span><% end %>
             <%= link_to "Past favourites", favourites_posts_path %>
+          </div>
+        </section>
+      <% end %>
+
+      <% updates = Post.live.kind_update.newest_first.limit(3).to_a %>
+      <% if updates.any? %>
+        <section class="side-box whats-new">
+          <h2 class="side-title">What's new</h2>
+          <div class="side-body">
+            <ul>
+              <% updates.each_with_index do |update, index| %>
+                <li>
+                  <%= post_date(update) %>
+                  <% if index.zero? && fresh_update?(update) %><span class="new-sticker">new!</span><% end %>
+                  <strong><%= link_to update.title, update %></strong>
+                </li>
+              <% end %>
+            </ul>
+            <%= link_to "All updates", updates_path %>
           </div>
         </section>
       <% end %>

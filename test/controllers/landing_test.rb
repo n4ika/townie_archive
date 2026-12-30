@@ -18,7 +18,8 @@ class LandingTest < ActionDispatch::IntegrationTest
     get root_url
     assert_select "form[action='#{session_path}'] input[name=password]", 1
     assert_select "form[action='/auth/discord'][method=post] button", "Sign in with Discord"
-    assert_select ".post-types a", Post::KINDS.size + 1
+    assert_select ".post-types a", Post::KINDS.size # every kind but site updates, and All posts
+    assert_select ".post-types a", { text: "Site updates", count: 0 }
   end
 
   test "shows the five newest posts, and no drafts" do
@@ -29,6 +30,24 @@ class LandingTest < ActionDispatch::IntegrationTest
     assert_select ".post-card h2", "Thought 0"
     assert_select ".post-card h2", { text: "Not finished", count: 0 }
     assert_select ".post-card-newest", 1
+  end
+
+  test "site updates are in the What's new box, not with the other posts" do
+    4.times { |number| Post.create!(kind: "update", title: "Update #{number}", body: "Better.", published: true, published_on: (number + 1).days.ago) }
+    get root_url
+    assert_select ".post-card", 0
+    assert_select ".whats-new li", 3
+    assert_select ".whats-new li:first-child strong", "Update 0"
+    assert_select ".whats-new a[href='#{updates_path}']", "All updates"
+    assert_select ".new-sticker", 1
+
+    get posts_url
+    assert_select ".post-list li", 0
+    get typed_posts_url("site-updates")
+    assert_select ".post-list li", 4
+
+    travel_to(40.days.from_now) { get root_url }
+    assert_select ".new-sticker", 0
   end
 
   test "works before there are any posts or a favourite video" do

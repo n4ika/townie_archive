@@ -27,8 +27,11 @@ module PostsHelper
     end
   end
 
-  # [ "Guides", "guide", its page ] for each kind, then all of them
+  # The "new!" sticker comes off after a month
+  def fresh_update?(post) = post.published_on > 30.days.ago.to_date
+
+  # [ "Guides", "guide", its page ] for each kind, then all of them. Site updates are in the What's new box instead.
   def post_types
-    Post::KINDS.map { |kind, name| [ name, kind, typed_posts_path(Post::SLUGS[kind]) ] } << [ "All posts", "all", posts_path ]
+    Post::KINDS.except("update").map { |kind, name| [ name, kind, typed_posts_path(Post::SLUGS[kind]) ] } << [ "All posts", "all", posts_path ]
   end
 end

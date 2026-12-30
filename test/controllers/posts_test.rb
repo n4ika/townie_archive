@@ -54,7 +54,7 @@ class PostsTest < ActionDispatch::IntegrationTest
     sign_in_as users(:one)
     get posts_url
     assert_select "#sidebar"
-    assert_select ".types-row a", Post::KINDS.size + 1
+    assert_select ".types-row a", Post::KINDS.size
     assert_select "h1", 1
   end
 

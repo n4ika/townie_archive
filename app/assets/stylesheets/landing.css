@@ -33,6 +33,10 @@
 .torn-paper.try-this > h2 { color: var(--ink); font-size: 1.5rem; }
 .try-this .text-button { color: var(--blue); font-weight: var(--weight-bold); }
 .try-this .tape-right { right: 2px; rotate: 4deg; }
+.whats-new ul { padding: 0; display: grid; gap: 10px; list-style: none; }
+.whats-new strong { display: block; }
+.whats-new time { color: var(--text-muted); }
+.new-sticker { margin-left: 4px; display: inline-block; white-space: nowrap; padding: 0 6px 1px; background: var(--pink); color: var(--ink); font-family: var(--font-heading); font-size: var(--size-caption); rotate: -3deg; }
 .video-of-the-week .side-body { justify-items: stretch; }
 
 .landing-right .button { width: calc(100% - 3px); }
