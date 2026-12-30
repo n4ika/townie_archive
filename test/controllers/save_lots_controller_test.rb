@@ -282,10 +282,9 @@ class SaveLotsControllerTest < ActionDispatch::IntegrationTest
     @lot.lot.update!(lot_type: apartment)
     @lot.update_columns(lot_type_id: apartment.id)
 
-    get save_lot_url(@lot)
-    assert_select "a[href='#{basics_save_lot_path(@lot)}']", 0
     get basics_save_lot_url(@lot), headers: MODAL
-    assert_redirected_to save_lot_url(@lot)
+    assert_select "dialog input[name='save_lot[creator]']"
+    assert_select "dialog select[name='save_lot[lot_type_id]']", 0
     patch save_lot_url(@lot), headers: MODAL, params: { popup: "basics", save_lot: { lot_type_id: lot_types(:gym).id } }
     assert_response :unprocessable_content
     assert_equal apartment, @lot.reload.lot_type

@@ -22,6 +22,7 @@ class SaveCopyTest < ActiveSupport::TestCase
     dynasty = copy.dynasties.find_by!(name: "Hartwell Legacy")
 
     assert_equal [ "The Nook", "completed", 48_000 ], [ lot.name, lot.build_status, lot.value ]
+    assert_equal [ "FernBuilds", "Willow Crafts", "Willow Crafts" ], [ lot, fen, odessa ].map(&:creator)
     assert_equal [ lot, lot.units.sole ], [ fen.save_lot, fen.unit ]
     assert_equal copy.households.find_by!(name: "Vatore household"), lot.owner
     assert_equal lot.owner, copy.default_rental_owner
@@ -90,7 +91,8 @@ class SaveCopyTest < ActiveSupport::TestCase
 
   # A rental with an owner and a tenant, a business, a club, two rival dynasties and some mods
   def fill_the_save
-    @lot.update!(name: "The Nook", lot_type: lot_types(:rental), build_status: "completed", value: 48_000, owner: @vatore)
+    @lot.update!(name: "The Nook", lot_type: lot_types(:rental), build_status: "completed", value: 48_000, creator: "FernBuilds", owner: @vatore)
+    [ @fen, @odessa ].each { |record| record.update!(creator: "Willow Crafts") }
     @fen.update!(home_choice: "unit-#{@lot.units.create!(name: "Unit 1").id}")
     @save.update!(default_rental_owner: @vatore)
     @odessa.small_businesses.create!(game_save: @save, name: "Silver Thread")

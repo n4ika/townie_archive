@@ -1,6 +1,6 @@
-<%# What a player wrote. A long note is cut, and Read more opens the rest in a pop-up. "title" goes at the top of the pop-up. %>
+<%# What a player wrote. A long note is cut, and Read more opens the rest in a pop-up. Web addresses become links. "title" goes at the top of the pop-up. %>
 <% if (start = note_start(notes)) %>
-  <p class="notes"><%= start %></p>
+  <p class="notes"><%= note_with_links(start) %></p>
   <button type="button" class="text-button read-more" popovertarget="whole-note" aria-haspopup="dialog">Read more</button>
 
   <div id="whole-note" class="save-menu whole-note" popover role="dialog" aria-labelledby="whole-note-title">
@@ -8,8 +8,8 @@
       <h2 id="whole-note-title"><%= title %></h2>
       <button type="button" class="dialog-close" popovertarget="whole-note" popovertargetaction="hide">Close</button>
     </div>
-    <p class="notes"><%= notes %></p>
+    <p class="notes"><%= note_with_links(notes) %></p>
   </div>
 <% else %>
-  <p class="notes"><%= notes %></p>
+  <p class="notes"><%= note_with_links(notes) %></p>
 <% end %>

@@ -16,12 +16,12 @@ class Import < ApplicationRecord
       "occupation" => "Occupation", "school_activity" => "School activity", "aspiration" => "Aspiration",
       "university_status" => "University", "university" => "School", "degree" => "Degree", "distinguished" => "Distinguished", "honors" => "Honors", "household" => "Household",
       "traits" => "Traits", "skills" => "Skills",
-      "notes" => "Notes", "id" => "ID from an export"
+      "creator" => "Creator", "notes" => "Notes", "id" => "ID from an export"
     },
     "households" => {
       "name" => "Household name", "world" => "World", "lot" => "Lot", "unit" => "Unit", "funds" => "Funds",
       "generation" => "Generation", "roommates" => "Roommates", "ea_family" => "EA family",
-      "notes" => "Notes", "id" => "ID from an export"
+      "creator" => "Creator", "notes" => "Notes", "id" => "ID from an export"
     },
     "pets" => { "name" => "Pet name", "species" => "Species", "household" => "Household", "breed" => "Breed" }
   }.freeze
@@ -33,12 +33,12 @@ class Import < ApplicationRecord
       "age" => %w[lifestage agegroup], "life_state" => %w[type occult occulttype], "career" => %w[job careertrack], "school_activity" => %w[activity afterschoolactivity universityactivity extracurricular],
       "university_status" => %w[universitystatus enrolled college], "university" => %w[universityname collegename schoolname], "degree" => %w[major],
       "household" => %w[family householdname], "notes" => %w[note comments comment description],
-      "traits" => %w[trait personality personalitytraits], "skills" => %w[skill skilllevels],
+      "traits" => %w[trait personality personalitytraits], "skills" => %w[skill skilllevels], "creator" => %w[madeby createdby creatorname maker galleryid],
       "id" => %w[id]
     },
     "households" => {
       "name" => %w[name household family familyname], "lot" => %w[home house lotname], "funds" => %w[money simoleons householdfunds],
-      "notes" => %w[note comments comment description], "id" => %w[id]
+      "creator" => %w[madeby createdby creatorname maker galleryid], "notes" => %w[note comments comment description], "id" => %w[id]
     },
     "pets" => { "name" => %w[name pet], "species" => %w[type animal], "household" => %w[family owner householdname] }
   }.freeze

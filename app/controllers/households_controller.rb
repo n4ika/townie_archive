@@ -60,6 +60,6 @@ class HouseholdsController < ApplicationController
   end
 
   def household_params
-    params.expect(household: %i[name home_choice funds generation ea_family roommates gallery_url notes])
+    params.expect(household: %i[name home_choice funds generation ea_family roommates gallery_url creator notes])
   end
 end

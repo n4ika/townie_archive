@@ -46,7 +46,8 @@
     <%= facts "Household type" => household_type_name(@household),
           "Generation" => @household.generation,
           "EA family" => @household.ea_family? ? "Yes" : "No",
-          "Members" => member_summary(@household) %>
+          "Members" => member_summary(@household),
+          "Creator" => @household.creator %>
   </section>
 
   <section class="card">

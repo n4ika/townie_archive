@@ -1,5 +1,6 @@
 class Sim < ApplicationRecord
   include HasPhoto
+  include HasCreator
 
   OCCULTS = [
     "Alien", "Fairy", "Ghost", "Imaginary Friend", "Mermaid",

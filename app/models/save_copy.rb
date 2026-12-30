@@ -43,7 +43,7 @@ class SaveCopy
   def copy_lots
     sql = SaveLot.sanitize_sql([ <<~SQL, { copy: game_save.id, original: original.id } ])
       UPDATE save_lots SET name = source.name, lot_type_id = source.lot_type_id, build_status = source.build_status,
-                           value = source.value, notes = source.notes
+                           value = source.value, creator = source.creator, notes = source.notes
       FROM save_lots AS source
       WHERE save_lots.game_save_id = :copy AND source.game_save_id = :original AND save_lots.lot_id = source.lot_id
     SQL

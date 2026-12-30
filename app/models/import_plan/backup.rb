@@ -43,8 +43,8 @@ module ImportPlan::Backup
     save_lot = lot_in(row, "World", "Lot", "It will be skipped.")
     return unless save_lot&.editable?
 
-    original = lot_details(save_lot.lot).merge(build_status: "not_started", value: nil, notes: nil)
-    current = lot_details(save_lot).merge(build_status: save_lot.build_status, value: save_lot.value, notes: plain(save_lot.notes))
+    original = lot_details(save_lot.lot).merge(build_status: "not_started", value: nil, creator: nil, notes: nil)
+    current = lot_details(save_lot).merge(build_status: save_lot.build_status, value: save_lot.value, creator: save_lot.creator, notes: plain(save_lot.notes))
     imported = imported_lot(row, save_lot)
     return if imported == original && row["Owner"].nil?
 
@@ -67,7 +67,7 @@ module ImportPlan::Backup
 
     { name: row["Your name for it"] || save_lot.lot.name, lot_type_id: lot_type&.id,
       build_status: choice(row, "Build status", "Build status", labels(SaveLot.build_statuses.keys), otherwise: "It will be Not started.") || "not_started",
-      value: number(row, "Value", 0..SaveLot::MAX_VALUE, "Value"), notes: plain(row["Notes"]) }
+      value: number(row, "Value", 0..SaveLot::MAX_VALUE, "Value"), creator: row["Creator"]&.squish.presence, notes: plain(row["Notes"]) }
   end
 
   def change_lot(row, save_lot, details)

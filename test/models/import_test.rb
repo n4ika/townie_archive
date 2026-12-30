@@ -48,6 +48,20 @@ class ImportTest < ActiveSupport::TestCase
     assert_equal [ "Mochi" ], @save.households.find_by!(name: "New family").pets.map(&:name)
   end
 
+  test "a creator column comes in, whatever it's called" do
+    import = start("Sims" => [ [ "First name", "Made by" ], [ "Odessa", "FernBuilds" ] ],
+                   "Households" => [ [ "Household name", "Creator" ], [ "Willow Fen", "Willow Crafts" ] ])
+    assert_empty import.plan.problems
+    import.plan.save!
+    assert_equal [ "FernBuilds", "Willow Crafts" ], [ @save.sims.sole.creator, @save.households.sole.creator ]
+  end
+
+  test "an export brings back who made each lot" do
+    fill_the_first_save
+    import_tabs(tabs_of(game_saves(:one))).plan.save!
+    assert_equal "FernBuilds", @save.save_lots.find_by!(lot: lots(:crick_cabana)).creator
+  end
+
   test "one fix covers every row with the same mistake" do
     import = start("Sims" => [ [ "First name", "Age" ], %w[Odessa Old], %w[Mira old], [ nil, "Teen" ] ])
     age, missing = import.plan.problems
@@ -224,7 +238,9 @@ class ImportTest < ActiveSupport::TestCase
   # A rental with an owner, a tenant and an empty unit, plus a business, a club, two rival dynasties and some mods
   def fill_the_first_save
     save, lot, odessa, mira = game_saves(:one), save_lots(:crick_cabana), sims(:odessa), sims(:mira)
-    lot.update!(name: "The Nook", lot_type: lot_types(:rental), build_status: "completed", value: 48_000, notes: "Two\nfloors", owner: households(:vatore))
+    lot.update!(name: "The Nook", lot_type: lot_types(:rental), build_status: "completed", value: 48_000, notes: "Two\nfloors", creator: "FernBuilds", owner: households(:vatore))
+    households(:willow_fen).update!(creator: "Willow Crafts")
+    odessa.update!(creator: "Willow Crafts")
     lot.units.create!(name: "Unit 2", value: 20_000, rent_per_day: 65, lease_days: 7, rating: 3, rules: [ "No Pets", "No Ghosts" ])
     households(:willow_fen).update!(home_choice: "unit-#{lot.units.create!(name: "Unit 1").id}")
     save.update!(default_rental_owner: households(:vatore), notes: "Be kind")

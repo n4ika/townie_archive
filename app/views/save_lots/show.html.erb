@@ -50,10 +50,8 @@
     <section class="card">
       <div class="card-heading">
         <h2>The basics</h2>
-        <% if @save_lot.fixed_type? %>
-          <span>Always an apartment</span>
-        <% elsif editable %>
-          <%= link_to "Change", basics_save_lot_path(@save_lot), class: "text-link", data: { turbo_frame: "modal" }, aria: { label: "Change lot type" } %>
+        <% if editable %>
+          <%= link_to "Change", basics_save_lot_path(@save_lot), class: "text-link", data: { turbo_frame: "modal" }, aria: { label: "Change the basics" } %>
         <% end %>
       </div>
       <%= facts "World" => link_to(@world.name, @world),
@@ -61,7 +59,8 @@
             "Lot type" => type&.name || "Not set",
             "Size" => @save_lot.size || "—",
             "Household" => (link_to(occupant.name, occupant) if occupant),
-            "Original name" => (@save_lot.lot.name if @save_lot.name != @save_lot.lot.name) %>
+            "Original name" => (@save_lot.lot.name if @save_lot.name != @save_lot.lot.name),
+            "Creator" => @save_lot.creator %>
     </section>
 
     <% if editable %>

@@ -3,7 +3,7 @@ class SimSectionsController < ApplicationController
   include SidebarLayout
 
   SECTIONS = {
-    "basics" => %i[age life_state pronouns career_id occupation school_activity_id aspiration_id],
+    "basics" => %i[age life_state pronouns career_id occupation school_activity_id aspiration_id creator],
     "university" => %i[university_status university degree_id distinguished honors school_activity_id],
     "household" => %i[household_choice new_household_name],
     "notes" => %i[notes],

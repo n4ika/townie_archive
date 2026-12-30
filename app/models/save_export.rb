@@ -77,10 +77,10 @@ class SaveExport
   def household_rows
     rows = households.map do |household|
       [ household.name, *place(household.save_lot_id), household.unit&.name, household.funds, household.generation,
-        yes_no(household.roommates?), yes_no(household.ea_family?), household.notes, household.id ]
+        yes_no(household.roommates?), yes_no(household.ea_family?), household.notes, household.creator, household.id ]
     end
 
-    [ [ "Household name", "World", "Lot", "Unit", "Funds", "Generation", "Roommates", "EA family", "Notes", "ID" ], *rows ]
+    [ [ "Household name", "World", "Lot", "Unit", "Funds", "Generation", "Roommates", "EA family", "Notes", "Creator", "ID" ], *rows ]
   end
 
   def sim_rows
@@ -89,12 +89,12 @@ class SaveExport
         sim.career&.name || "No career", sim.aspiration&.name, household_names[sim.household_id], sim.notes,
         sim.occupation, sim.school_activity&.name, sim.university_status.humanize, sim.university_name,
         sim.degree&.name, yes_no(sim.distinguished?), yes_no(sim.honors?),
-        list(sim.traits.map(&:name)), list(sim.sim_skills.map { |row| "#{row.skill.name} #{row.level}" }), sim.id ]
+        list(sim.traits.map(&:name)), list(sim.sim_skills.map { |row| "#{row.skill.name} #{row.level}" }), sim.creator, sim.id ]
     end
 
     [ [ "First name", "Last name", "Pronouns", "Age", "Life state", "Career", "Aspiration",
         "Household", "Notes", "Occupation", "School activity", "University", "School", "Degree", "Distinguished", "Honors",
-        "Traits", "Skills", "ID" ], *rows ]
+        "Traits", "Skills", "Creator", "ID" ], *rows ]
   end
 
   # Each pair once, reading "Sim is Other Sim's Relationship": Cosima Hartwell · Child · Odessa Hartwell
@@ -118,10 +118,10 @@ class SaveExport
     rows = lots.map do |save_lot|
       [ *place(save_lot.id), (save_lot.name if save_lot.name != save_lot.lot.name), save_lot.neighbourhood&.name,
         save_lot.lot_type&.name, save_lot.size, save_lot.build_status.humanize, save_lot.value,
-        household_names[save_lot.owner_id], save_lot.notes ]
+        household_names[save_lot.owner_id], save_lot.notes, save_lot.creator ]
     end
 
-    [ [ "World", "Lot", "Your name for it", "Neighborhood", "Lot type", "Size", "Build status", "Value", "Owner", "Notes" ], *rows ]
+    [ [ "World", "Lot", "Your name for it", "Neighborhood", "Lot type", "Size", "Build status", "Value", "Owner", "Notes", "Creator" ], *rows ]
   end
 
   def unit_rows

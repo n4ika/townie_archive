@@ -1,6 +1,7 @@
 # One save's copy of a lot, which the player can change.
 class SaveLot < ApplicationRecord
   include HasPhoto
+  include HasCreator
 
   MAX_VALUE = 999_999_999
 
@@ -78,7 +79,7 @@ class SaveLot < ApplicationRecord
   # Fills in the original details. Nothing changes until the lot is saved.
   def assign_defaults
     assign_attributes(name: lot.name, lot_type: lot.lot_type, build_status: "not_started",
-                      value: nil, notes: nil, owner: nil)
+                      value: nil, creator: nil, notes: nil, owner: nil)
   end
 
   # Who can't stay if the lot is saved with its new type.

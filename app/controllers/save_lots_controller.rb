@@ -3,7 +3,6 @@ class SaveLotsController < ApplicationController
 
   before_action :set_save_lot
   before_action :require_editable, only: %i[edit basics owner value notes occupant move_in confirm_reset reset]
-  before_action -> { redirect_to @save_lot if @save_lot.fixed_type? }, only: :basics
   before_action :require_modal, only: %i[edit basics owner value notes occupant confirm_reset]
 
   # The pop-ups that change one card on the lot's page, shown again if what's typed can't be saved
@@ -133,6 +132,6 @@ class SaveLotsController < ApplicationController
   end
 
   def save_lot_params
-    params.expect(save_lot: %i[name lot_type_id build_status value notes owner_id])
+    params.expect(save_lot: %i[name lot_type_id build_status value creator notes owner_id])
   end
 end

@@ -1,5 +1,6 @@
 class Household < ApplicationRecord
   include HasPhoto
+  include HasCreator
 
   MAX_FUNDS = 999_999_999
   MAX_GENERATION = 999
