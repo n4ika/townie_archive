@@ -374,7 +374,7 @@ module ImportPlan::Backup
     entry.used_by.each { |column, record| entry.record.mod_attachments.find_or_create_by!(column => record.id) }
   end
 
-  # The save's own season, notes and default rental owner, but only the ones it doesn't have yet
+  # The save's own season, settings, house rules and default rental owner, but only the ones it doesn't have yet
   def save_details
     details = @import.backup_details
     game_save = GameSave.find(@save.id)
@@ -382,7 +382,8 @@ module ImportPlan::Backup
     season = details["Starting season"].to_s.downcase.presence_in(GameSave.starting_seasons.keys)
 
     game_save.starting_season = season if game_save.starting_season.blank?
-    game_save.notes = details["Notes"] if game_save.notes.blank?
+    SaveSettings::SETTINGS.each { |setting, (label, choices)| game_save[setting] ||= choices.key(details[label]) }
+    game_save.house_rules = details["House rules"] || details["Notes"] if game_save.house_rules.blank? # older exports say Notes
     game_save.default_rental_owner_id ||= owner&.id
     game_save.save!
   end

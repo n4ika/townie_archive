@@ -42,6 +42,8 @@
 
 <%= render "home/totals", dashboard: @dashboard if sections.key?("totals") %>
 
+<%= render "home/save_settings", game_save: game_save if sections.key?("save-settings") %>
+
 <% unless @dashboard.blank? %>
   <%= render "home/population", dashboard: @dashboard if sections.key?("population") %>
   <%= render "home/households", dashboard: @dashboard if sections.key?("households") %>

@@ -11,4 +11,10 @@ class ShownPartsController < ApplicationController
     Current.user.finish_setup("shown_parts")
     redirect_from_modal url_from(request.referer) || account_path, notice: "Changes saved."
   end
+
+  # "Hide this" on an empty dashboard card
+  def destroy
+    Current.user.hide_part(params[:part])
+    redirect_to root_path, notice: "Hidden. To bring it back, go to Account settings and use Choose what shows.", status: :see_other
+  end
 end

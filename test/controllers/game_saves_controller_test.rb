@@ -11,7 +11,7 @@ class GameSavesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "creates a save and opens it" do
-    post game_saves_url, params: { game_save: { name: "Legacy run", starting_season: "fall", notes: "" } }
+    post game_saves_url, params: { game_save: { name: "Legacy run", starting_season: "fall" } }
     assert_redirected_to root_url
     assert_equal "Legacy run", users(:one).reload.open_save.name
   end

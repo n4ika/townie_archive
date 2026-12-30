@@ -126,7 +126,8 @@ class ImportTest < ActiveSupport::TestCase
 
     after = tabs_of(@save)
     before.except("About this save").each { |name, rows| assert_equal comparable(rows), comparable(after[name]), name }
-    assert_equal [ "spring", "Be kind", "Vatore household" ], @save.reload.then { |save| [ save.starting_season, save.notes, save.default_rental_owner.name ] }
+    assert_equal [ "spring", "Be kind", "Vatore household" ], @save.reload.then { |save| [ save.starting_season, save.house_rules, save.default_rental_owner.name ] }
+    assert_equal [ "long", 28, "active", nil ], [ @save.lifespan, @save.season_length, @save.played_aging, @save.unplayed_aging ]
     assert_equal 2, @user.mods.count
   end
 
@@ -250,7 +251,7 @@ class ImportTest < ActiveSupport::TestCase
     odessa.update!(creator: "Willow Crafts")
     lot.units.create!(name: "Unit 2", value: 20_000, rent_per_day: 65, lease_days: 7, rating: 3, rules: [ "No Pets", "No Ghosts" ])
     households(:willow_fen).update!(home_choice: "unit-#{lot.units.create!(name: "Unit 1").id}")
-    save.update!(default_rental_owner: households(:vatore), notes: "Be kind")
+    save.update!(default_rental_owner: households(:vatore), house_rules: "Be kind", lifespan: "long", season_length: 28, played_aging: "active")
     odessa.small_businesses.create!(game_save: save, name: "Silver Thread", kind: "Tailor")
 
     club = clubs(:garden_society)

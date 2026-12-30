@@ -70,6 +70,17 @@
 /* Make it yours, for new accounts */
 .setup-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px var(--space-4); color: var(--text-muted); font-size: var(--size-small); }
 
+/* Save settings and house rules */
+.save-settings { scroll-margin-top: 56px; }
+.save-settings .row-list { font-size: var(--size-small); }
+.save-settings .row-list li { padding-block: 7px; }
+.save-settings .row-list strong { text-align: right; }
+.no-settings { display: flex; flex-wrap: wrap; align-items: center; gap: 10px var(--space-4); }
+.no-settings p { flex: 1 1 300px; }
+.house-rules { display: grid; align-content: start; justify-items: start; gap: 8px; font-size: var(--size-small); }
+.house-rules ul { padding-left: 18px; display: grid; gap: 6px; overflow-wrap: anywhere; }
+.house-rules li::marker { content: "* "; color: var(--handwriting-on-paper); }
+
 .business-list li { justify-content: space-between; }
 .business-list li div { min-width: 0; overflow-wrap: anywhere; }
 

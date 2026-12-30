@@ -1,0 +1,41 @@
+<% settings, rules = game_save.settings_in_words, game_save.house_rules_list %>
+
+<section id="save-settings" class="save-settings <%= "card-row" if rules.any? %>">
+  <div class="card">
+    <div class="card-heading">
+      <h2>Save settings</h2>
+      <% if game_save.settings? %>
+        <%= link_to "Change", edit_game_save_settings_path(game_save), class: "text-link", data: { turbo_frame: "modal" }, aria: { label: "Change save settings" } %>
+      <% end %>
+    </div>
+
+    <% if settings.any? %>
+      <ul class="row-list striped">
+        <% settings.each do |label, value| %>
+          <li><div><%= label %></div><strong><%= value %></strong></li>
+        <% end %>
+      </ul>
+    <% elsif rules.any? %>
+      <p class="text-muted text-small">No lifespan, aging or season length set yet.</p>
+    <% else %>
+      <div class="no-settings">
+        <p class="text-muted text-small">Keep your lifespan, aging and house rules here, so you remember how you play this save.</p>
+        <%= link_to "Add settings", edit_game_save_settings_path(game_save), class: "button button-secondary", data: { turbo_frame: "modal" } %>
+        <%= button_to "Hide this", shown_parts_path, method: :delete, params: { part: "save-settings" }, class: "text-link", aria: { label: "Hide save settings" } %>
+      </div>
+    <% end %>
+  </div>
+
+  <% if rules.any? %>
+    <div class="torn-paper paper-sky house-rules">
+      <h2>House rules</h2>
+      <% if note_start(game_save.house_rules) %>
+        <%= render "shared/notes", notes: game_save.house_rules, title: "House rules" %>
+      <% else %>
+        <ul>
+          <% rules.each do |rule| %><li><%= note_with_links(rule) %></li><% end %>
+        </ul>
+      <% end %>
+    </div>
+  <% end %>
+</section>

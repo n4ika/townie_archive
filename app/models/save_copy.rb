@@ -13,7 +13,8 @@ class SaveCopy
     @parts = PARTS & parts
     @game_save = GameSave.new(
       user: original.user, name: name || "Copy of #{original.name}".truncate(100),
-      starting_season: original.starting_season, notes: original.notes
+      starting_season: original.starting_season, house_rules: original.house_rules,
+      **SaveSettings::SETTINGS.keys.index_with { |setting| original[setting] }
     )
   end
 

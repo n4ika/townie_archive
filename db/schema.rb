@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_30_000600) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_30_000700) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -190,6 +190,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_000600) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.bigint "default_rental_owner_id"
+    t.string "lifespan"
+    t.string "played_aging"
+    t.string "unplayed_aging"
+    t.integer "season_length"
+    t.string "neighborhood_stories"
     t.index ["default_rental_owner_id"], name: "index_game_saves_on_default_rental_owner_id"
     t.index ["user_id"], name: "index_game_saves_on_user_id"
   end

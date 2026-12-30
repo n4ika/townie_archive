@@ -49,6 +49,6 @@ class GameSavesController < ApplicationController
   end
 
   def game_save_params
-    params.expect(game_save: %i[name starting_season default_rental_owner_id notes])
+    params.expect(game_save: %i[name starting_season default_rental_owner_id])
   end
 end

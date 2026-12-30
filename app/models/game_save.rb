@@ -1,4 +1,6 @@
 class GameSave < ApplicationRecord
+  include SaveSettings
+
   DEFAULT_NAME = "New save"
 
   has_many :photos, dependent: :destroy # first, so the files go too

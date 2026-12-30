@@ -11,7 +11,7 @@ module ShownParts
 
   # These are also the sections' ids on the dashboard
   DASHBOARD = {
-    "totals" => "Totals", "population" => "Population", "households" => "Households",
+    "totals" => "Totals", "save-settings" => "Save settings", "population" => "Population", "households" => "Households",
     "dynasties-clubs" => "Dynasties & clubs", "sims" => "Sims", "worlds-lots" => "Worlds & lots"
   }.freeze
 
@@ -22,6 +22,10 @@ module ShownParts
   # Only what's hidden is kept, so anything new shows for everyone
   def shown_parts=(parts)
     self.hidden_parts = ALL - Array(parts)
+  end
+
+  def hide_part(part)
+    update!(hidden_parts: hidden_parts | [ part ]) if ALL.include?(part)
   end
 
   def shown_dashboard_sections = DASHBOARD.select { |id, _| shows?(id) }

@@ -28,11 +28,6 @@
     </div>
   <% end %>
 
-  <div class="field">
-    <%= form.label :notes, "Notes (optional)" %>
-    <%= form.text_area :notes, rows: 4, placeholder: "Rules, challenges, or goals for this save." %>
-  </div>
-
   <% if game_save.new_record? %>
     <p class="dialog-hint">You can add Sims, households and more once it is created.</p>
   <% end %>

@@ -27,6 +27,7 @@ Rails.application.routes.draw do
 
   resources :game_saves, path: "saves", only: %i[index new create edit update] do
     patch :switch, on: :member
+    resource :settings, only: %i[edit update], controller: "save_settings"
     resource :copy, only: %i[new create], controller: "game_save_copies"
     resource :deletion, only: %i[new create], controller: "game_save_deletions"
     resource :export, only: :show, controller: "game_save_exports"
@@ -139,7 +140,7 @@ Rails.application.routes.draw do
   resource :theme, only: :update                              # light or dark, kept on this device
   resource :account_setup, only: :destroy                     # skips the "Make it yours" card
   resource :look, only: %i[edit update], controller: "looks" # colors, background and title letters, kept with the account
-  resource :shown_parts, only: %i[edit update]                 # the details and dashboard sections this player sees
+  resource :shown_parts, only: %i[edit update destroy]         # the details and dashboard sections this player sees
 
   get "stats", to: "stats#show"
 

@@ -1,0 +1,34 @@
+<%= render "shared/modal", title: "Save settings", subtitle: "How you play #{@game_save.name_in_database}. Everything here is optional." do %>
+  <%= form_with model: @game_save, scope: :game_save, url: game_save_settings_path(@game_save), method: :patch, class: "form" do |form| %>
+    <% if @game_save.errors.any? %>
+      <ul role="alert" class="form-errors">
+        <% @game_save.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    <% end %>
+
+    <% [ %i[lifespan season_length], %i[played_aging unplayed_aging], %i[neighborhood_stories] ].each do |row| %>
+      <div class="<%= "form-row" if row.many? %>">
+        <% row.each do |setting| %>
+          <% label, choices = SaveSettings::SETTINGS[setting] %>
+          <div class="field">
+            <%= form.label setting, label %>
+            <%= form.select setting, choices.invert.to_a, include_blank: "Not set" %>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+
+    <div class="field">
+      <%= form.label :house_rules, "House rules" %>
+      <%= form.text_area :house_rules, rows: 5, placeholder: "e.g. No money cheats", aria: { describedby: "rules-hint" } %>
+      <small id="rules-hint">Rules, challenges or goals. Put each one on its own line.</small>
+    </div>
+
+    <div class="dialog-actions">
+      <button type="button" class="button button-secondary" data-action="dialog#close">Cancel</button>
+      <%= form.submit "Save changes", class: "button button-primary" %>
+    </div>
+  <% end %>
+<% end %>

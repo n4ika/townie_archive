@@ -38,7 +38,7 @@ class ShownPartsTest < ActionDispatch::IntegrationTest
     get root_url
     assert_select "section#population, section#sims", 0
     assert_select "section#totals, section#households, section#dynasties-clubs, section#worlds-lots", 4
-    assert_select ".dashboard-jumps a", 4
+    assert_select ".dashboard-jumps a", 5
     assert_select ".dashboard-jumps a[href='#sims']", 0
   end
 

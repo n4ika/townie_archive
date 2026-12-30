@@ -12,9 +12,11 @@ class SaveCopyTest < ActiveSupport::TestCase
 
   test "copies everything, connected to itself" do
     fill_the_save
+    @save.update!(house_rules: "Be kind", lifespan: "short", season_length: 7)
     copy = duplicate
 
     assert_equal [ "Copy of Oakmere Legacy", "spring" ], [ copy.name, copy.starting_season ]
+    assert_equal [ "Be kind", "short", 7 ], [ copy.house_rules, copy.lifespan, copy.season_length ]
     odessa = copy.sims.find_by!(first_name: "Odessa")
     fen = copy.households.find_by!(name: "Willow Fen")
     lot = copy.save_lots.find_by!(lot: @lot.lot)
