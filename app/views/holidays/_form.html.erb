@@ -1,0 +1,71 @@
+<%= form_with model: holiday, class: "form form-wide",
+      data: { controller: "list-filter choice-limit", choice_limit_max_value: Holiday::MAX_TRADITIONS } do |form| %>
+  <% if holiday.errors.any? %>
+    <ul role="alert" class="form-errors">
+      <% holiday.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <div class="field">
+    <%= form.label :name, "Holiday name" %>
+    <%= form.text_field :name, required: true, maxlength: 100, autofocus: true, autocomplete: "off", placeholder: "e.g. Founders Day" %>
+  </div>
+
+  <div class="form-row">
+    <div class="field">
+      <%= form.label :season, "Season" %>
+      <%= form.select :season, Holiday::SEASONS.map { |season| [ season_name(season), season ] } %>
+    </div>
+    <div class="field">
+      <%= form.label :day, "Day" %>
+      <%= form.select :day, day_options(holiday.game_save.season_length || Holiday::LONGEST_SEASON) %>
+    </div>
+  </div>
+
+  <fieldset class="segments" aria-describedby="day-off-hint">
+    <legend>Who gets the day off?</legend>
+    <% Holiday::DAYS_OFF.each do |choice, name| %>
+      <label><%= form.radio_button :day_off, choice %> <span><%= name %></span></label>
+    <% end %>
+  </fieldset>
+  <p class="dialog-hint" id="day-off-hint">The game gives everyone the day off, or nobody. School only needs a mod, such as LittleMsSam's School Holiday Tradition.</p>
+
+  <div class="field">
+    <label for="tradition-search">Traditions (optional)</label>
+    <%# No name, so the search itself isn't sent with the form %>
+    <input type="search" id="tradition-search" autocomplete="off" placeholder="Search traditions" data-list-filter-target="search"
+           data-action="list-filter#filter keydown.enter->list-filter#filter:prevent">
+  </div>
+  <%# An empty value, so the last one can be taken off %>
+  <%= hidden_field_tag "holiday[traditions][]", "", id: nil %>
+  <fieldset class="choice-chips tradition-chips">
+    <legend class="sr-only">Traditions</legend>
+    <% Holiday::TRADITIONS.each do |name| %>
+      <% id = "tradition-#{name.parameterize}" %>
+      <div class="choice-chip" data-list-filter-target="row">
+        <%= check_box_tag "holiday[traditions][]", name, holiday.traditions.include?(name), id: id, class: "sr-only",
+              data: { choice_limit_target: "box", action: "choice-limit#update" } %>
+        <%= label_tag id, name %>
+      </div>
+    <% end %>
+  </fieldset>
+  <p class="dialog-hint"><strong role="status" data-choice-limit-target="count"><%= holiday.traditions.size %> of <%= Holiday::MAX_TRADITIONS %> selected</strong>, which is the game's limit.</p>
+
+  <div class="field">
+    <%= form.label :own_traditions, "Your own traditions (optional)" %>
+    <%= form.text_area :own_traditions, rows: 2, placeholder: "e.g. Everyone visits the cemetery", aria: { describedby: "own-hint" } %>
+    <small id="own-hint">Anything the game doesn't have. Put each one on its own line.</small>
+  </div>
+
+  <div class="field">
+    <%= form.label :notes, "Notes (optional)" %>
+    <%= form.text_area :notes, rows: 3 %>
+  </div>
+
+  <div class="dialog-actions">
+    <button type="button" class="button button-secondary" data-action="dialog#close">Cancel</button>
+    <%= form.submit holiday.new_record? ? "Add holiday" : "Save changes", class: "button button-primary" %>
+  </div>
+<% end %>

@@ -4,6 +4,7 @@ module NavigationHelper
     [
       [ "Dashboard", "dashboard", root_path ],
       ([ "To-do", "todo", todos_path ] if Current.user.shows?("todo-menu")),
+      ([ "Calendar", "calendar", calendar_path ] if Current.user.shows?("calendar")),
       [ "Worlds & Lots", "worlds", worlds_path ],
       [ "Households", "households", households_path ],
       [ "Sims", "sims", sims_path ],

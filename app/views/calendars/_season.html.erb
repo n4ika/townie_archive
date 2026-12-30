@@ -1,0 +1,50 @@
+<%# One season. Phones only have room for the numbers, so its holidays are listed underneath there. %>
+<% by_day = holidays.group_by(&:day) %>
+
+<section id="<%= season %>" class="card season season-<%= season %>">
+  <div class="card-heading">
+    <h2><%= season_name(season) %></h2>
+    <span><%= pluralize(holidays.size, "holiday") %></span>
+  </div>
+
+  <table class="season-days" aria-label="<%= season_name(season) %>">
+    <thead>
+      <tr>
+        <% Holiday::WEEKDAYS.each do |name| %><th scope="col" abbr="<%= name %>"><%= name.first %><span><%= name[1..2] %></span></th><% end %>
+      </tr>
+    </thead>
+    <tbody>
+      <% (1..length).each_slice(7) do |week| %>
+        <tr>
+          <% week.each do |day| %>
+            <% if by_day[day] %>
+              <td class="holiday">
+                <span class="day-number"><%= day %></span>
+                <% by_day[day].each do |holiday| %>
+                  <%= link_to holiday.name, holiday_path(holiday), data: { turbo_frame: "modal" } %>
+                  <% if day_off_note(holiday) %><small><%= day_off_note(holiday) %></small><% end %>
+                <% end %>
+              </td>
+            <% else %>
+              <%# Add holiday does the same, so the keyboard skips these instead of stopping on every day of the year %>
+              <td><%= link_to day, new_holiday_path(season: season, day: day), class: "day-number", tabindex: -1, data: { turbo_frame: "modal" },
+                        aria: { label: "#{day}. Add a holiday" } %></td>
+            <% end %>
+          <% end %>
+        </tr>
+      <% end %>
+    </tbody>
+  </table>
+
+  <% if holidays.any? %>
+    <ul class="row-list striped season-list">
+      <% holidays.each do |holiday| %>
+        <li>
+          <div><strong><%= link_to holiday.name, holiday_path(holiday), data: { turbo_frame: "modal" } %></strong></div>
+          <% if day_off_note(holiday) %><span class="chip"><%= day_off_note(holiday) %></span><% end %>
+          <span class="text-muted">Day <%= holiday.day %></span>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</section>

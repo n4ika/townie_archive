@@ -21,7 +21,7 @@ class SaveExport
       "Lots" => lot_rows, "Units" => unit_rows, "Small businesses" => business_rows,
       "Clubs" => club_rows, "Club members" => club_member_rows,
       "Dynasties" => dynasty_rows, "Dynasty members" => dynasty_member_rows,
-      "Dynasty relationships" => dynasty_relationship_rows, "Mods & CC" => mod_rows, "To-do" => todo_rows
+      "Dynasty relationships" => dynasty_relationship_rows, "Mods & CC" => mod_rows, "To-do" => todo_rows, "Holidays" => holiday_rows
     }
   end
 
@@ -202,6 +202,15 @@ class SaveExport
     end
 
     [ [ "Name", "Type", "Category", "Link", "Source", "Installed", "Required in this save", "Used by", "Notes", "Creator" ], *rows ]
+  end
+
+  def holiday_rows
+    rows = @game_save.holidays.in_order.sort_by { |holiday| Holiday::SEASONS.index(holiday.season) * 100 + holiday.day }.map do |holiday|
+      [ holiday.name, holiday.season.humanize, holiday.day, Holiday::DAYS_OFF[holiday.day_off],
+        list(holiday.traditions), list(holiday.own_traditions_list), holiday.notes ]
+    end
+
+    [ [ "Holiday name", "Season", "Day", "Day off", "Traditions", "Your own traditions", "Notes" ], *rows ]
   end
 
   def todo_rows

@@ -5,6 +5,7 @@ class GameSave < ApplicationRecord
 
   has_many :photos, dependent: :destroy # first, so the files go too
   has_many :todos, dependent: :delete_all
+  has_many :holidays, dependent: :delete_all
   has_many :small_businesses, dependent: :delete_all
   has_many :households, dependent: :destroy
   has_many :sims, dependent: :destroy
@@ -12,6 +13,7 @@ class GameSave < ApplicationRecord
   has_many :clubs, dependent: :destroy
   has_many :dynasties, dependent: :destroy
   after_create :add_missing_lots
+  after_update :fit_holidays, if: -> { saved_change_to_season_length? && season_length }
 
   belongs_to :user
   belongs_to :default_rental_owner, class_name: "Household", optional: true
@@ -42,6 +44,14 @@ class GameSave < ApplicationRecord
   end
 
   private
+
+  # Shorter seasons have no room for holidays late in a long one
+  def fit_holidays
+    holidays.where(day: (season_length + 1)..).find_each do |holiday|
+      holiday.fit_into(season_length)
+      holiday.save!
+    end
+  end
 
   def rental_owner_is_in_this_save
     errors.add(:base, "That owner isn't in this save") unless default_rental_owner&.game_save_id == id

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_30_000800) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_30_000900) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -209,6 +209,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_000800) do
     t.datetime "updated_at", null: false
     t.index ["status", "created_at"], name: "index_guestbook_notes_on_status_and_created_at"
     t.index ["user_id"], name: "index_guestbook_notes_on_user_id"
+  end
+
+  create_table "holidays", force: :cascade do |t|
+    t.bigint "game_save_id", null: false
+    t.string "name", null: false
+    t.string "season", null: false
+    t.integer "day", null: false
+    t.string "day_off", default: "everyone", null: false
+    t.string "traditions", default: [], null: false, array: true
+    t.text "own_traditions"
+    t.text "notes"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["game_save_id"], name: "index_holidays_on_game_save_id"
   end
 
   create_table "households", force: :cascade do |t|
@@ -594,6 +608,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_000800) do
   add_foreign_key "game_saves", "households", column: "default_rental_owner_id", on_delete: :nullify
   add_foreign_key "game_saves", "users"
   add_foreign_key "guestbook_notes", "users", on_delete: :cascade
+  add_foreign_key "holidays", "game_saves", on_delete: :cascade
   add_foreign_key "households", "game_saves"
   add_foreign_key "households", "save_lots", on_delete: :nullify
   add_foreign_key "households", "units", on_delete: :nullify

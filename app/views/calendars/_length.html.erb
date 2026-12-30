@@ -1,0 +1,6 @@
+<fieldset class="segments">
+  <legend><%= legend %></legend>
+  <% SaveSettings::SETTINGS[:season_length].last.each do |days, name| %>
+    <label><%= form.radio_button :season_length, days, required: true %> <span><%= name %></span></label>
+  <% end %>
+</fieldset>

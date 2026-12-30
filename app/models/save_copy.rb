@@ -34,6 +34,7 @@ class SaveCopy
       copy_dynasties if part?("dynasties")
       copy_mods if part?("mods")
       copy_todos
+      copy(Holiday.where(game_save_id: original.id)) { { game_save_id: game_save.id } }
       copy_photos
       true
     end

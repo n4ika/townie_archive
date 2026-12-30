@@ -1,0 +1,46 @@
+/* The calendar. Each season keeps its color in every theme. */
+.season-spring { --season: #8fe3b0; }
+.season-summer { --season: #ffe14a; }
+.season-fall { --season: #f5a55f; }
+.season-winter { --season: #9be0f2; }
+.card.season { --bar: var(--season); --bar-text: #1a1a1a; --bar-muted: #1a1a1a; padding: 0; gap: 0; scroll-margin-top: 14px; }
+.card.season > .card-heading:first-child { margin: 0; }
+
+.calendar-length { font-size: var(--size-small); }
+.calendar-setup .segments { width: fit-content; }
+
+.season-days { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.season-days th { padding: 4px 0; background: var(--surface-field-raised); font-size: var(--size-caption); font-weight: var(--weight-bold); text-align: center; }
+.season-days td { position: relative; height: 70px; padding: 5px 7px; border-top: 1px solid var(--border-default); font-size: var(--size-small); line-height: 1.25; vertical-align: top; overflow-wrap: anywhere; }
+.season-days td + td { border-left: 1px solid var(--border-default); }
+.day-number { color: var(--text-primary); font-size: var(--size-caption); text-decoration: none; }
+
+/* The whole square adds a holiday */
+a.day-number::after { content: ""; position: absolute; inset: 0; }
+a.day-number:hover::after { content: "+ Add"; display: grid; place-items: center; background: color-mix(in srgb, var(--season) 35%, transparent); font-size: var(--size-small); font-weight: var(--weight-bold); }
+
+.season-days .holiday { background: var(--season); }
+.holiday .day-number { font-weight: var(--weight-bold); }
+.holiday :is(.day-number, small) { display: block; color: var(--ink); }
+.holiday small { font-size: var(--size-caption); }
+.holiday a { color: #1a1a1a; font-weight: var(--weight-bold); }
+.holiday a:focus-visible { outline-color: #1a1a1a; }
+
+.season-list { display: none; }
+
+.tradition-chips { position: relative; max-height: 232px; overflow-y: auto; }
+.holiday-details { justify-items: start; }
+.holiday-details > div:not(.dialog-actions) { display: grid; gap: 6px; }
+.holiday-details h3 { font-size: var(--size-body); }
+.holiday-details ul { padding-left: 18px; }
+.holiday-details .dialog-actions { justify-self: end; }
+
+@media (max-width: 699px) {
+  .season-days th span { display: none; }
+  .season-days td { height: 44px; padding: 0; text-align: center; vertical-align: middle; }
+  .day-number { font-size: var(--size-small); }
+  .season-days .holiday small { display: none; }
+  .holiday a { position: absolute; inset: 0; overflow: hidden; font-size: 0; } /* the names are in the list */
+
+  .season .season-list { margin: 0; display: block; border-top: 1px solid var(--border-default); }
+}

@@ -1,0 +1,11 @@
+<%= render "shared/modal", title: "Change season length", subtitle: @game_save.name do %>
+  <%= form_with model: @game_save, scope: :game_save, url: calendar_path, method: :patch, class: "form" do |form| %>
+    <%= render "calendars/length", form: form, legend: "How long are your seasons?" %>
+    <p class="dialog-hint">A holiday that no longer fits moves to the same weekday in its season's last week. This also changes your save settings.</p>
+
+    <div class="dialog-actions">
+      <button type="button" class="button button-secondary" data-action="dialog#close">Cancel</button>
+      <%= form.submit "Save changes", class: "button button-primary" %>
+    </div>
+  <% end %>
+<% end %>

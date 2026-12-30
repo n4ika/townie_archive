@@ -20,7 +20,7 @@ class PagesControllerTest < ActionDispatch::IntegrationTest
     @pages.each_key do |address|
       get address
       assert_response :success
-      assert_select ".side-menu .nav-link", 8
+      assert_select ".side-menu .nav-link", 9
       assert_select "h1", 1
       assert_select ".info-tabs a[aria-current=page]", 1
     end

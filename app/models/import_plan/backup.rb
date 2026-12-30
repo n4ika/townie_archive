@@ -12,7 +12,7 @@ module ImportPlan::Backup
 
   def backup_additions
     { "changed lot" => (@lots | @lot_owners.map(&:first)).size, "unit" => @units.size, "small business" => @businesses.size,
-      "club" => @clubs.size, "dynasty" => @dynasties.size, "mod or CC entry" => @library.size, "to-do" => @todos.size }
+      "club" => @clubs.size, "dynasty" => @dynasties.size, "mod or CC entry" => @library.size, "to-do" => @todos.size, "holiday" => @holidays.size }
   end
 
   # Lots and units come before households, because a home has to be the right type to move into
@@ -25,7 +25,7 @@ module ImportPlan::Backup
   # The rest needs households and Sims to connect to
   def plan_backup
     @lot_owners.select! { |owner| owner[1] = owner_called(*owner) }
-    @businesses, @clubs, @dynasties, @ties, @library, @todos = [], [], [], [], [], []
+    @businesses, @clubs, @dynasties, @ties, @library, @todos, @holidays = [], [], [], [], [], [], []
     @import.backup_rows("Small businesses").each { |row| plan_business(row) }
     @import.backup_rows("Clubs").each { |row| plan_club(row) }
     @import.backup_rows("Club members").each { |row| plan_club_member(row) }
@@ -34,6 +34,7 @@ module ImportPlan::Backup
     @import.backup_rows("Dynasty relationships").each { |row| plan_tie(row) }
     @import.backup_rows("Mods & CC").each { |row| plan_library_entry(row) }
     @import.backup_rows("To-do").each { |row| plan_todo(row) }
+    @import.backup_rows("Holidays").each { |row| plan_holiday(row) }
   end
 
   # --- Lots and units ---
@@ -349,6 +350,28 @@ module ImportPlan::Backup
 
   def existing_todos = @existing_todos ||= Todo.where(game_save: @save).pluck(:body).map { |body| key_for(body) }.to_set
 
+  # --- Holidays ---
+
+  # One with the same name in the same season isn't added again
+  def plan_holiday(row)
+    return unless row["Holiday name"]
+
+    season = choice(row, "Season", "Season", labels(Holiday::SEASONS).merge("autumn" => "fall"), otherwise: "The holiday will be skipped.")
+    return if season.nil? || existing_holidays.include?([ season, key_for(row["Holiday name"]) ])
+
+    day = number(row, "Day", 1..Holiday::LONGEST_SEASON, "Day of the season", otherwise: "It will be on day 1.") || 1
+    day_off = choice(row, "Day off", "Day off", days_off, otherwise: "It will be Work and school.") || "everyone"
+    holiday = Holiday.new(name: row["Holiday name"], season: season, day: day, day_off: day_off, notes: row["Notes"],
+                          traditions: known(row, "Traditions", "Tradition", Holiday::TRADITIONS).first(Holiday::MAX_TRADITIONS),
+                          own_traditions: items(row["Your own traditions"]).join("\n"))
+    @holidays << holiday if valid?(row, holiday, except: :game_save)
+  end
+
+  # As the export writes them, and as the Fix menu does
+  def days_off = labels(Holiday::DAYS_OFF.keys).merge(Holiday::DAYS_OFF.to_h { |key, name| [ Import.simplify(name), key ] })
+
+  def existing_holidays = @existing_holidays ||= Holiday.where(game_save: @save).pluck(:season, :name).map { |season, name| [ season, key_for(name) ] }.to_set
+
   # --- Shared ---
 
   # An export writes lists as "Caring; Bold"
@@ -379,6 +402,17 @@ module ImportPlan::Backup
     @library.each { |entry| save_library_entry(entry) }
     @todos.each { |record, column, about| record.update!(game_save: @save, **(column ? { column => about.id } : {})) }
     save_details
+    save_holidays
+  end
+
+  # After the save's settings, because the seasons here might be shorter than the ones in the export
+  def save_holidays
+    game_save = GameSave.find(@save.id)
+
+    @holidays.each do |holiday|
+      holiday.fit_into(game_save.season_length)
+      holiday.update!(game_save: game_save)
+    end
   end
 
   # The leader and hangout go in last, and as they were. The club page already warns about a hangout that doesn't fit.

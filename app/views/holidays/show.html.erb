@@ -1,0 +1,25 @@
+<%= render "shared/modal", title: @holiday.name, subtitle: holiday_date(@holiday) do %>
+  <div class="form holiday-details">
+    <p><span class="chip <%= "chip-green" unless @holiday.day_off_nobody? %>"><%= { "everyone" => "No work or school", "school" => "No school", "nobody" => "No day off" }[@holiday.day_off] %></span></p>
+
+    <% traditions = @holiday.traditions + @holiday.own_traditions_list %>
+    <% if traditions.any? %>
+      <div>
+        <h3>Traditions</h3>
+        <ul><% traditions.each do |name| %><li><%= note_with_links(name) %></li><% end %></ul>
+      </div>
+    <% end %>
+
+    <% if @holiday.notes %>
+      <div>
+        <h3>Notes</h3>
+        <p class="notes"><%= note_with_links(@holiday.notes) %></p>
+      </div>
+    <% end %>
+
+    <div class="dialog-actions">
+      <button type="button" class="button button-secondary" data-action="dialog#close">Close</button>
+      <%= link_to "Edit holiday", edit_holiday_path(@holiday), class: "button button-primary", data: { turbo_frame: "modal" } %>
+    </div>
+  </div>
+<% end %>

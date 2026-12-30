@@ -257,6 +257,8 @@ class ImportTest < ActiveSupport::TestCase
     save.todos.create!(body: "Add a dock", kind: "prep", about_key: "lot-#{lot.id}", done: true)
     save.todos.create!(body: "Rename the lots", kind: "idea", about_key: "world-#{worlds(:willow_creek).id}")
     save.todos.create!(body: "Take screenshots", kind: "other")
+    save.holidays.create!(name: "Harvestfest", season: "fall", day: 26, traditions: [ "Grand Meal", "Decorate" ], own_traditions: "Visit the cemetery\nTell a story", notes: "At home")
+    save.holidays.create!(name: "Last day of school", season: "spring", day: 6, day_off: "school")
 
     club = clubs(:garden_society)
     club.requirements.create!(kind: "age", value: "Teen")

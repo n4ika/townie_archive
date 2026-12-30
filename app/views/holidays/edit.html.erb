@@ -1,0 +1,8 @@
+<%= render "shared/modal", title: "Edit holiday", subtitle: @holiday.name_in_database do %>
+  <%= render "holidays/form", holiday: @holiday %>
+
+  <div class="dialog-remove">
+    <%= button_to "Delete holiday", holiday_path(@holiday), method: :delete, class: "button button-danger",
+          form: { data: { turbo_confirm: "Delete #{@holiday.name_in_database}? This can't be undone." } } %>
+  </div>
+<% end %>

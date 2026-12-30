@@ -1,0 +1,45 @@
+<% content_for :title, "Calendar" %>
+<% content_for :own_heading, "yes" %>
+<% length = @game_save.season_length %>
+
+<header class="title-row">
+  <div>
+    <%= page_title "Calendar" %>
+    <p class="text-muted">Plan the year in <%= @game_save.name %>.</p>
+    <% if length %>
+      <p class="calendar-length"><%= length %>-day seasons, <%= length * 4 %> days in a year
+        <%= link_to "Change", edit_calendar_path, class: "text-link", data: { turbo_frame: "modal" }, aria: { label: "Change season length" } %></p>
+    <% end %>
+  </div>
+  <%= link_to "Add holiday", new_holiday_path, class: "button button-primary", data: { turbo_frame: "modal" } if length %>
+</header>
+
+<% if length %>
+  <% crowded = crowded_days(@holidays) %>
+  <% if crowded.any? %>
+    <%= dismissible_warning :crowded_days, @game_save, situation: crowded do %>
+      <strong><%= crowded.to_sentence %> <%= crowded.one? ? "has" : "have" %> more than one holiday.</strong>
+      The game only allows one on each day.
+    <% end %>
+  <% end %>
+
+  <% if length == Holiday::LONGEST_SEASON %>
+    <nav class="jump-links jump-bar" aria-label="Seasons">
+      <strong aria-hidden="true">Jump to:</strong>
+      <% Holiday::SEASONS.each do |season| %><a href="#<%= season %>" class="jump-link"><%= season_name(season) %></a><% end %>
+    </nav>
+  <% end %>
+
+  <% Holiday::SEASONS.each do |season| %>
+    <%= render "calendars/season", season: season, length: length, holidays: @holidays.fetch(season, []) %>
+  <% end %>
+<% else %>
+  <section class="card">
+    <h2>Set up your calendar</h2>
+    <%= form_with model: @game_save, scope: :game_save, url: calendar_path, method: :patch, class: "form calendar-setup" do |form| %>
+      <%= render "calendars/length", form: form, legend: "How long are your seasons?" %>
+      <p class="text-muted text-small">Match it to your Game Options. You can change it later, here or in your save settings.</p>
+      <div><%= form.submit "Start my calendar", class: "button button-primary" %></div>
+    <% end %>
+  </section>
+<% end %>

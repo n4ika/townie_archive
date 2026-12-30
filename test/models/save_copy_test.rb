@@ -14,8 +14,10 @@ class SaveCopyTest < ActiveSupport::TestCase
     fill_the_save
     [ "sim-#{@odessa.id}", "household-#{@fen.id}", "lot-#{@lot.id}", "" ].each { |key| @save.todos.create!(body: "About #{key}", about_key: key) }
     @save.update!(house_rules: "Be kind", lifespan: "short", season_length: 7)
+    @save.holidays.create!(name: "Harvestfest", season: "fall", day: 5, traditions: [ "Grand Meal" ])
     copy = duplicate
 
+    assert_equal [ "Harvestfest", 5, [ "Grand Meal" ] ], copy.holidays.sole.then { |holiday| [ holiday.name, holiday.day, holiday.traditions ] }
     assert_equal [ "Copy of Oakmere Legacy", "spring" ], [ copy.name, copy.starting_season ]
     assert_equal [ "Be kind", "short", 7 ], [ copy.house_rules, copy.lifespan, copy.season_length ]
     assert_equal [ "Odessa Hartwell", "Willow Fen", "The Nook", nil ], copy.todos.order(:id).map { |todo| todo.about&.name }
