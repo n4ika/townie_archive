@@ -1,4 +1,5 @@
-# Counts visits to the landing page. Your number is only kept in your own session cookie, so refreshing doesn't count twice.
+# Counts visits that start on the landing page or a post. Your number is only kept in your own session cookie,
+# so refreshing or opening more pages doesn't count twice. Signed-in players aren't counted.
 module VisitorCounting
   BOTS = /bot|crawl|spider|slurp|preview|monitor|facebookexternalhit|curl|wget|headless/i
 
@@ -7,7 +8,7 @@ module VisitorCounting
   private
 
   def count_visit
-    return if session[:visitor_number] || !request.get? || request.user_agent.blank? || request.user_agent.match?(BOTS)
+    return if authenticated? || session[:visitor_number] || !request.get? || request.user_agent.blank? || request.user_agent.match?(BOTS)
 
     session[:visitor_number] = VisitorCount.add
   end

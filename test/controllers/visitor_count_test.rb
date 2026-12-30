@@ -17,6 +17,30 @@ class VisitorCountTest < ActionDispatch::IntegrationTest
     assert_equal 143, VisitorCount.current.visits
   end
 
+  test "a visit that starts on a post counts, but only once" do
+    post = Post.create!(kind: "find", title: "Found it", body: "Look.", published: true, published_on: 2.days.ago)
+
+    get post_url(post), headers: BROWSER
+    assert_equal 1, VisitorCount.current.visits
+    assert_select ".visitors-box .counter", "000001"
+    [ root_url, posts_url, typed_posts_url("finds"), favourites_posts_url ].each { |page| get page, headers: BROWSER }
+    assert_equal 1, VisitorCount.current.visits
+
+    [ posts_url, typed_posts_url("finds"), favourites_posts_url ].each do |page|
+      reset!
+      get page, headers: BROWSER
+    end
+    assert_equal 4, VisitorCount.current.visits
+  end
+
+  test "a post that isn't there doesn't count, and neither do signed-in players reading posts" do
+    get post_url(0), headers: BROWSER
+    assert_response :not_found
+    sign_in_as users(:one)
+    get posts_url, headers: BROWSER
+    assert_equal 0, VisitorCount.current.visits
+  end
+
   test "starts from nothing" do
     get root_url, headers: BROWSER
     assert_select ".visitors-box .counter", "000001"

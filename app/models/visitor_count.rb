@@ -1,4 +1,4 @@
-# How many times the landing page has been visited. It's one row with one number, so there's nothing about who visited.
+# How many visits have started on the landing page or a post. It's one row with one number, so there's nothing about who visited.
 class VisitorCount < ApplicationRecord
   ONLY_ROW = 1
 

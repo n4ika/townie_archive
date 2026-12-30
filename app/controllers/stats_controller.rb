@@ -19,7 +19,7 @@ class StatsController < ApplicationController
       "Signed in, last 30 days" => signed_in_since(players, 30.days.ago),
       "Imported a spreadsheet" => Import.where(user: players).distinct.count(:user_id),
       "Feedback messages" => Feedback.where(user: players).count,
-      "Landing page visits" => VisitorCount.current.visits
+      "Front page and post visits" => VisitorCount.current.visits
     }
     @contents = {
       "Saves" => saves.count,
