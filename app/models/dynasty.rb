@@ -22,6 +22,8 @@ class Dynasty < ApplicationRecord
             "name" => "Name, A to Z", "name_desc" => "Name, Z to A",
             "largest" => "Most members", "smallest" => "Fewest members" }.freeze
 
+  LEVEL_SORTS = %w[prestige unity].freeze
+
   belongs_to :game_save
   has_many :dynasty_memberships, dependent: :delete_all
   has_many :sims, through: :dynasty_memberships

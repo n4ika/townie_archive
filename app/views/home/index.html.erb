@@ -1,4 +1,5 @@
 <% game_save = @dashboard.game_save %>
+<% sections = Current.user.shown_dashboard_sections %>
 <% content_for :title, "Dashboard" %>
 <% content_for :own_heading, "yes" %>
 <% content_for :heading do %>
@@ -22,10 +23,10 @@
 
 <% if @dashboard.blank? %>
   <%= render "home/welcome", game_save: game_save %>
-<% else %>
+<% elsif sections.many? %>
   <nav class="jump-links jump-bar dashboard-jumps" aria-label="Dashboard sections" data-controller="jump-links">
     <strong aria-hidden="true">Jump to:</strong>
-    <% DashboardHelper::DASHBOARD_SECTIONS.each do |id, label| %>
+    <% sections.each do |id, label| %>
       <a href="#<%= id %>" class="jump-link" data-jump-links-target="link"><%= label %></a>
     <% end %>
   </nav>
@@ -35,16 +36,20 @@
   <%= render "home/first_steps", steps: @dashboard.first_steps %>
 <% end %>
 
+<%= render "home/account_setup", left: Current.user.setup_left if Current.user.setup_left.any? %>
+
 <%= render "home/sort_out", dashboard: @dashboard unless @dashboard.blank? %>
 
-<%= render "home/totals", dashboard: @dashboard %>
+<%= render "home/totals", dashboard: @dashboard if sections.key?("totals") %>
 
 <% unless @dashboard.blank? %>
-  <%= render "home/population", dashboard: @dashboard %>
-  <%= render "home/households", dashboard: @dashboard %>
-  <%= render "home/dynasties_clubs", dashboard: @dashboard %>
-  <%= render "home/sims", dashboard: @dashboard %>
-  <%= render "home/lots", dashboard: @dashboard %>
+  <%= render "home/population", dashboard: @dashboard if sections.key?("population") %>
+  <%= render "home/households", dashboard: @dashboard if sections.key?("households") %>
+  <%= render "home/dynasties_clubs", dashboard: @dashboard if sections.key?("dynasties-clubs") %>
+  <%= render "home/sims", dashboard: @dashboard if sections.key?("sims") %>
+  <%= render "home/lots", dashboard: @dashboard if sections.key?("worlds-lots") %>
+
+  <p class="choose-sections"><%= link_to "Choose what shows here", edit_shown_parts_path, class: "text-link", data: { turbo_frame: "modal" } %></p>
 <% end %>
 
 <%= render "shared/guestbook_strip" %>

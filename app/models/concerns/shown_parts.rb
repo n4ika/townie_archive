@@ -1,0 +1,28 @@
+# What one player sees: the details they track and their dashboard sections.
+# Hiding something never deletes it, and exports still include it.
+module ShownParts
+  extend ActiveSupport::Concern
+
+  DETAILS = {
+    "household-status" => [ "Household status", "Playing, Paused or Finished" ],
+    "rental-details" => [ "Rental details", "Rent, lease length, rating and rules on each unit" ],
+    "dynasty-levels" => [ "Dynasty prestige and unity", "The levels from 1 to 10" ]
+  }.freeze
+
+  # These are also the sections' ids on the dashboard
+  DASHBOARD = {
+    "totals" => "Totals", "population" => "Population", "households" => "Households",
+    "dynasties-clubs" => "Dynasties & clubs", "sims" => "Sims", "worlds-lots" => "Worlds & lots"
+  }.freeze
+
+  ALL = [ *DETAILS.keys, *DASHBOARD.keys ].freeze
+
+  def shows?(part) = hidden_parts.exclude?(part)
+
+  # Only what's hidden is kept, so anything new shows for everyone
+  def shown_parts=(parts)
+    self.hidden_parts = ALL - Array(parts)
+  end
+
+  def shown_dashboard_sections = DASHBOARD.select { |id, _| shows?(id) }
+end

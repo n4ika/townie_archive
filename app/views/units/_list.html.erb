@@ -23,7 +23,7 @@
               <p class="hand-note">Nobody here yet</p>
             <% end %>
             <% if unit_terms(unit) %><span class="row-note"><%= unit_terms(unit) %></span><% end %>
-            <% if unit.rules.any? %>
+            <% if unit.rules.any? && Current.user.shows?("rental-details") %>
               <span class="chips" role="list" aria-label="Unit rules">
                 <% unit.rules.each do |rule| %><span class="chip chip-pink" role="listitem"><%= rule %></span><% end %>
               </span>

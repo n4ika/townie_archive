@@ -11,6 +11,7 @@ class LooksController < ApplicationController
 
   def update
     if @user.update(params.expect(look: SiteLook::LOOKS.keys))
+      @user.finish_setup("theme")
       redirect_from_modal url_from(request.referer) || root_path, notice: "Theme saved."
     else
       render :edit, status: :unprocessable_content

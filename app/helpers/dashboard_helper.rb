@@ -2,11 +2,6 @@ module DashboardHelper
   AGE_COLORS = %w[pink yellow rose purple teal green blue].freeze
   LIFE_STATE_COLORS = %w[green teal purple blue pink yellow rose].freeze
 
-  DASHBOARD_SECTIONS = {
-    "totals" => "Totals", "population" => "Population", "households" => "Households",
-    "dynasties-clubs" => "Dynasties & clubs", "sims" => "Sims", "worlds-lots" => "Worlds & lots"
-  }.freeze
-
   # Tells the CSS how long a number is, so it can shrink to stay on one line. See "Numbers that fit" in paper.css.
   def fit_to(value) = "--chars: #{value.to_s.length}"
 

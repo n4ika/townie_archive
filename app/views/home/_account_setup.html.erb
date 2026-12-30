@@ -1,0 +1,35 @@
+<%# Only for new accounts, whichever save is open. Saving a pop-up finishes its step. %>
+<% steps = {
+     "theme" => [ "Choose a theme", "Colors, background and title letters", edit_look_path ],
+     "shown_parts" => [ "Choose what shows", "Hide the details and dashboard sections you don't use", edit_shown_parts_path ]
+   } %>
+
+<section class="card account-setup">
+  <div class="card-heading">
+    <h2>Make it yours</h2>
+    <span class="steps-done"><%= steps.size - left.size %> of <%= steps.size %> done</span>
+  </div>
+
+  <ul class="row-list striped">
+    <% steps.each do |step, (label, hint, path)| %>
+      <% finished = left.exclude?(step) %>
+      <li>
+        <span class="step-mark <%= "step-mark-done" if finished %>" aria-hidden="true"></span>
+        <div>
+          <%= finished ? tag.span(label, class: "text-muted") : tag.strong(label) %>
+          <small><%= hint %></small>
+        </div>
+        <% if finished %>
+          <span class="step-done-note">done!</span>
+        <% else %>
+          <%= link_to "Start", path, class: "text-link", data: { turbo_frame: "modal" }, aria: { label: "Start: #{label}" } %>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+
+  <div class="setup-footer">
+    <p>Light or dark mode, and Fall or Autumn, are in <%= link_to "Account settings", account_path %>.</p>
+    <%= button_to "Skip this", account_setup_path, method: :delete, class: "text-link" %>
+  </div>
+</section>

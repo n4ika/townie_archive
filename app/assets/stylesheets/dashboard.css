@@ -67,6 +67,9 @@
 .step-mark-done::before { content: ""; position: absolute; inset: -4px -5px -3px -3px; background: var(--handwriting); mask: url("tick-x.svg") center / contain no-repeat; }
 .step-done-note { color: var(--handwriting); font-family: var(--font-hand); font-size: 1.25rem; line-height: 1; }
 
+/* Make it yours, for new accounts */
+.setup-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px var(--space-4); color: var(--text-muted); font-size: var(--size-small); }
+
 .business-list li { justify-content: space-between; }
 .business-list li div { min-width: 0; overflow-wrap: anywhere; }
 

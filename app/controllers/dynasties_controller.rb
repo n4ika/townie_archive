@@ -9,7 +9,10 @@ class DynastiesController < ApplicationController
   def index
     @dynasties = Current.user.open_save.dynasties
     @filters = params.slice(*FILTERS).permit(*FILTERS)
-    @results = paginate(@dynasties.matching(@filters).sorted(@filters[:sort])).includes(dynasty_memberships: :sim)
+    @sorts = Dynasty::SORTS
+    @sorts = @sorts.except(*Dynasty::LEVEL_SORTS) unless Current.user.shows?("dynasty-levels")
+    sort = @sorts.key?(@filters[:sort]) ? @filters[:sort] : @sorts.keys.first
+    @results = paginate(@dynasties.matching(@filters).sorted(sort)).includes(dynasty_memberships: :sim)
   end
 
   def show

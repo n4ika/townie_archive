@@ -1,7 +1,7 @@
 <%= render layout: "shared/find_card", locals: { title: "Find a dynasty", search: "Search dynasties", path: dynasties_path, frame: "dynasty-list", filters: filters, columns: 3 } do |form| %>
   <div class="field">
     <%= form.label :sort, "Sort by" %>
-    <%= form.select :sort, options_for_select(Dynasty::SORTS.invert.to_a, filters[:sort]) %>
+    <%= form.select :sort, options_for_select(sorts.invert.to_a, filters[:sort]) %>
   </div>
 
   <div class="field">

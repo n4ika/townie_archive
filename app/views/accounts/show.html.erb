@@ -51,6 +51,15 @@
         <%= link_to "Change theme", edit_look_path, class: "text-link", data: { turbo_frame: "modal" } %>
       </div>
 
+      <div class="setting-row">
+        <div>
+          <strong>What shows</strong>
+          <% hidden = @user.hidden_parts.size %>
+          <small><%= hidden.zero? ? "Everything" : "#{pluralize(hidden, "thing")} hidden" %></small>
+        </div>
+        <%= link_to "Choose what shows", edit_shown_parts_path, class: "text-link", data: { turbo_frame: "modal" } %>
+      </div>
+
       <%= form_with url: theme_path, method: :patch, class: "pref-section",
             data: { controller: "theme autosubmit", action: "change->autosubmit#submit submit->theme#apply" } do %>
         <fieldset class="segments" aria-describedby="theme-hint">

@@ -1,0 +1,33 @@
+<%= render "shared/modal", title: "Choose what shows", subtitle: "Everything marked with an X shows. Uncheck what you don't use." do %>
+  <%= form_with url: shown_parts_path, method: :patch, class: "form" do |form| %>
+    <%# An empty value, so everything can be unchecked %>
+    <%= hidden_field_tag "shown[]", "", id: nil %>
+
+    <fieldset class="sim-choices shown-parts">
+      <legend>Details</legend>
+      <% ShownParts::DETAILS.each do |part, (name, hint)| %>
+        <div class="checkbox">
+          <%= check_box_tag "shown[]", part, Current.user.shows?(part), id: "show-#{part}" %>
+          <%= label_tag "show-#{part}" do %><strong><%= name %></strong><small><%= hint %></small><% end %>
+        </div>
+      <% end %>
+    </fieldset>
+
+    <fieldset class="sim-choices shown-parts">
+      <legend>Dashboard sections</legend>
+      <% ShownParts::DASHBOARD.each do |part, name| %>
+        <div class="checkbox">
+          <%= check_box_tag "shown[]", part, Current.user.shows?(part), id: "show-#{part}" %>
+          <%= label_tag "show-#{part}", name %>
+        </div>
+      <% end %>
+    </fieldset>
+
+    <p class="dialog-hint">Hiding something never deletes it. It stays in your exports, and comes back when you check it again.</p>
+
+    <div class="dialog-actions">
+      <button type="button" class="button button-secondary" data-action="dialog#close">Cancel</button>
+      <%= form.submit "Save changes", class: "button button-primary" %>
+    </div>
+  <% end %>
+<% end %>

@@ -26,7 +26,7 @@
   <% else %>
     <div class="empty-state">
       <strong>No <%= name.pluralize %></strong>
-      <p><%= kind == "ally" ? "Allies back this dynasty in disputes." : "Rivals compete for prestige." %></p>
+      <p><%= kind == "ally" ? "Allies back this dynasty in disputes." : "Rivals compete with this dynasty." %></p>
       <%= link_to "Add #{name.pluralize}", new_dynasty_relationship_path(dynasty, kind: kind), class: "button button-secondary", data: { turbo_frame: "modal" } %>
     </div>
   <% end %>

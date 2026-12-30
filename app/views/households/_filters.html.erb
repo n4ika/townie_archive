@@ -1,5 +1,5 @@
 <%# The Status menu only shows once a household is paused or finished %>
-<% by_status = filters[:status].present? || households.where.not(status: "playing").exists? %>
+<% by_status = Current.user.shows?("household-status") && (filters[:status].present? || households.where.not(status: "playing").exists?) %>
 <%= render layout: "shared/find_card", locals: { title: "Find a household", search: "Search households", path: households_path, frame: "household-list", filters: filters, columns: by_status ? 3 : 5 } do |form| %>
   <div class="field">
     <%= form.label :world, "World" %>

@@ -48,7 +48,7 @@
           "Generation" => @household.generation,
           "EA family" => @household.ea_family? ? "Yes" : "No",
           "Members" => member_summary(@household),
-          "Status" => (@household.status.humanize unless @household.status_playing?),
+          "Status" => (@household.status.humanize if show_status?(@household)),
           "Creator" => @household.creator %>
   </section>
 

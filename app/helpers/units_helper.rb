@@ -18,7 +18,7 @@ module UnitsHelper
 
   # Five stars, with the unit's rating filled in
   def unit_rating(unit)
-    return unless unit.rating
+    return unless unit.rating && Current.user.shows?("rental-details")
 
     empty = tag.span("★" * (Unit::RATINGS.max - unit.rating), class: "star-empty")
     tag.span safe_join([ "★" * unit.rating, empty ]), class: "stars", role: "img", aria: { label: "Rated #{unit.rating} out of #{Unit::RATINGS.max} stars" }
@@ -26,10 +26,12 @@ module UnitsHelper
 
   # "Worth §48,000, §65 rent a day, 7-day lease", leaving out what isn't filled in
   def unit_terms(unit)
+    rental_details = Current.user.shows?("rental-details")
+
     [
       ("Worth #{simoleons(unit.value)}" if unit.value),
-      ("#{simoleons(unit.rent_per_day)} rent a day" if unit.rent_per_day),
-      ("#{unit.lease_days}-day lease" if unit.lease_days)
+      ("#{simoleons(unit.rent_per_day)} rent a day" if rental_details && unit.rent_per_day),
+      ("#{unit.lease_days}-day lease" if rental_details && unit.lease_days)
     ].compact.join(", ").presence
   end
 end

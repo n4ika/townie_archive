@@ -1,6 +1,8 @@
 class User < ApplicationRecord
+  include AccountSetup
   include EmailConfirmation
   include SiteLook
+  include ShownParts
   has_secure_password
 
   has_many :sessions, dependent: :destroy

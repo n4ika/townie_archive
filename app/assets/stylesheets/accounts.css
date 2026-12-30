@@ -21,3 +21,8 @@
 @media (max-width: 599px) {
   .card-stack { gap: var(--space-4); }
 }
+
+/* "Choose what shows": a name with a short description under it */
+.shown-parts label { display: grid; }
+.shown-parts small { color: var(--text-muted); }
+.shown-parts.shown-parts { max-height: none; }

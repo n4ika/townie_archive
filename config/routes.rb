@@ -137,7 +137,9 @@ Rails.application.routes.draw do
   resources :guestbook_notes, path: "guestbook", only: %i[index new create destroy]
 
   resource :theme, only: :update                              # light or dark, kept on this device
+  resource :account_setup, only: :destroy                     # skips the "Make it yours" card
   resource :look, only: %i[edit update], controller: "looks" # colors, background and title letters, kept with the account
+  resource :shown_parts, only: %i[edit update]                 # the details and dashboard sections this player sees
 
   get "stats", to: "stats#show"
 

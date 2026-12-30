@@ -1,7 +1,7 @@
 <tr>
   <th scope="row">
     <%= link_to household.name, household %>
-    <% unless household.status_playing? %><div class="chips"><%= render "households/status", household: household %></div><% end %>
+    <% if show_status?(household) %><div class="chips"><%= render "households/status", household: household %></div><% end %>
   </th>
   <td class="cell-wide">
     <% if household.save_lot %>

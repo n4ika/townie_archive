@@ -9,6 +9,7 @@ class HouseholdsController < ApplicationController
   def index
     @households = Current.user.open_save.households
     @filters = params.slice(*FILTERS).permit(*FILTERS)
+    @filters = @filters.except(:status) unless Current.user.shows?("household-status")
     @results = paginate(@households.matching(@filters).by_name)
                .includes(:sims, :pets, :unit, save_lot: { lot: :world })
   end

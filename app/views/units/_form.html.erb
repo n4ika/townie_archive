@@ -19,40 +19,48 @@
     <small id="resident-hint">Choosing a household that lives somewhere else moves it here.</small>
   </div>
 
-  <div class="form-row">
-    <div class="field">
-      <%= form.label :rent_per_day, "Rent per day (optional)" %>
-      <%= form.number_field :rent_per_day, min: 0, max: Unit::MAX_RENT, step: 1, placeholder: "e.g. 65", aria: { describedby: "rent-hint" } %>
-      <small id="rent-hint">Amount in Simoleons, numbers only.</small>
+  <%# Hidden fields aren't sent, so what's already saved in them stays %>
+  <% rental_details = Current.user.shows?("rental-details") %>
+  <% if rental_details %>
+    <div class="form-row">
+      <div class="field">
+        <%= form.label :rent_per_day, "Rent per day (optional)" %>
+        <%= form.number_field :rent_per_day, min: 0, max: Unit::MAX_RENT, step: 1, placeholder: "e.g. 65", aria: { describedby: "rent-hint" } %>
+        <small id="rent-hint">Amount in Simoleons, numbers only.</small>
+      </div>
+      <div class="field">
+        <%= form.label :lease_days, "Lease length in days (optional)" %>
+        <%= form.number_field :lease_days, min: Unit::LEASE_DAYS.min, max: Unit::LEASE_DAYS.max, step: 1, placeholder: "e.g. 7" %>
+      </div>
     </div>
-    <div class="field">
-      <%= form.label :lease_days, "Lease length in days (optional)" %>
-      <%= form.number_field :lease_days, min: Unit::LEASE_DAYS.min, max: Unit::LEASE_DAYS.max, step: 1, placeholder: "e.g. 7" %>
-    </div>
-  </div>
+  <% end %>
 
   <div class="form-row">
     <div class="field">
       <%= form.label :value, "Unit value (optional)" %>
       <%= form.number_field :value, min: 0, max: Unit::MAX_VALUE, step: 1, placeholder: "e.g. 48000" %>
     </div>
-    <div class="field">
-      <%= form.label :rating, "Unit rating" %>
-      <%= form.select :rating, rating_options, include_blank: "Not set" %>
-    </div>
-  </div>
-
-  <fieldset class="choice-chips unit-rules">
-    <legend>Unit rules (optional)</legend>
-    <%# An empty value, so the last rule can be taken off %>
-    <%= hidden_field_tag "unit[rules][]", "", id: nil %>
-    <% Unit::RULES.each do |rule| %>
-      <div class="choice-chip">
-        <%= check_box_tag "unit[rules][]", rule, unit.rules.include?(rule), id: "rule-#{rule.parameterize}", class: "sr-only" %>
-        <%= label_tag "rule-#{rule.parameterize}", rule %>
+    <% if rental_details %>
+      <div class="field">
+        <%= form.label :rating, "Unit rating" %>
+        <%= form.select :rating, rating_options, include_blank: "Not set" %>
       </div>
     <% end %>
-  </fieldset>
+  </div>
+
+  <% if rental_details %>
+    <fieldset class="choice-chips unit-rules">
+      <legend>Unit rules (optional)</legend>
+      <%# An empty value, so the last rule can be taken off %>
+      <%= hidden_field_tag "unit[rules][]", "", id: nil %>
+      <% Unit::RULES.each do |rule| %>
+        <div class="choice-chip">
+          <%= check_box_tag "unit[rules][]", rule, unit.rules.include?(rule), id: "rule-#{rule.parameterize}", class: "sr-only" %>
+          <%= label_tag "rule-#{rule.parameterize}", rule %>
+        </div>
+      <% end %>
+    </fieldset>
+  <% end %>
 
   <div class="dialog-actions">
     <button type="button" class="button button-secondary" data-action="dialog#close">Cancel</button>

@@ -6,11 +6,10 @@
 <% biggest = sizes.select { |_, size| size == largest }.keys %>
 <% biggest_dynasty = dynasties.find(biggest.first) if biggest.one? %>
 <% without_heir = total - memberships.role_heir.count %>
-<% prestige = dynasties.maximum(:prestige) %>
-<% leaders = dynasties.where(prestige: prestige).to_a %>
+<% levels = Current.user.shows?("dynasty-levels") %>
 <% relationships = DynastyRelationship.where(dynasty: dynasties).includes(:dynasty, :other).group_by(&:kind) %>
 
-<dl class="scraps scraps-7">
+<dl class="scraps <%= levels ? "scraps-7" : "scraps-6" %>">
   <%= scrap "Dynasties", total, paper: "light-pink", note: "in this save" %>
   <%= scrap "Members", members, paper: "yellow", note: "#{share(members, Current.user.open_save.sims.count)} of all Sims",
         path: (sims_path(dynasty: "any", anchor: "list") if members.positive?) %>
@@ -19,9 +18,13 @@
         path: (biggest_dynasty || dynasties_path(sort: "largest", anchor: "list") if largest.positive?) %>
   <%= scrap "Without an heir", without_heir, paper: "mint",
         note: without_heir.zero? ? "every line is secured" : "of #{pluralize(total, "dynasty")}" %>
-  <%= scrap "Highest prestige", "Level #{prestige}", paper: "lilac",
-        note: leaders.one? ? leaders.first.name : "#{leaders.size} dynasties tie",
-        path: leaders.one? ? leaders.first : dynasties_path(sort: "prestige", anchor: "list") %>
+  <% if levels %>
+    <% prestige = dynasties.maximum(:prestige) %>
+    <% leaders = dynasties.where(prestige: prestige).to_a %>
+    <%= scrap "Highest prestige", "Level #{prestige}", paper: "lilac",
+          note: leaders.one? ? leaders.first.name : "#{leaders.size} dynasties tie",
+          path: leaders.one? ? leaders.first : dynasties_path(sort: "prestige", anchor: "list") %>
+  <% end %>
   <% { "ally" => "mint", "rival" => "pink" }.each do |kind, paper| %>
     <% pairs = relationships.fetch(kind, []) %>
     <%= scrap DynastyRelationship::NAMES[kind].pluralize.capitalize, pairs.size, paper: paper, note: relationships_note(pairs) %>

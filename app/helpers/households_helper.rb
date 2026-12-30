@@ -46,6 +46,9 @@ module HouseholdsHelper
   def household_type_chip(household) = TYPE_CHIPS[household.household_type]
 
   # [ "Playing", "playing" ] and the rest
+  # A household that's paused or finished, unless the player hides statuses
+  def show_status?(household) = !household.status_playing? && Current.user.shows?("household-status")
+
   def household_status_options = Household.statuses.keys.map { |status| [ status.humanize, status ] }
 
   def species_options

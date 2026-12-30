@@ -75,17 +75,20 @@
   </section>
 </div>
 
-<div class="card-row card-row-even">
-  <section class="card">
-    <div class="card-heading">
-      <h2>Standing</h2>
-      <%= link_to "Change", edit_dynasty_standing_path(@dynasty), class: "text-link", data: { turbo_frame: "modal" }, aria: { label: "Change standing" } %>
-    </div>
-    <dl class="levels">
-      <%= render "dynasties/level", name: "Prestige", level: @dynasty.prestige %>
-      <%= render "dynasties/level", name: "Unity", level: @dynasty.unity %>
-    </dl>
-  </section>
+<% levels = Current.user.shows?("dynasty-levels") %>
+<div class="<%= "card-row card-row-even" if levels %>">
+  <% if levels %>
+    <section class="card">
+      <div class="card-heading">
+        <h2>Standing</h2>
+        <%= link_to "Change", edit_dynasty_standing_path(@dynasty), class: "text-link", data: { turbo_frame: "modal" }, aria: { label: "Change standing" } %>
+      </div>
+      <dl class="levels">
+        <%= render "dynasties/level", name: "Prestige", level: @dynasty.prestige %>
+        <%= render "dynasties/level", name: "Unity", level: @dynasty.unity %>
+      </dl>
+    </section>
+  <% end %>
 
   <section class="card">
     <h2>Ideals and skills</h2>
