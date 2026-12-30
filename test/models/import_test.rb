@@ -253,6 +253,10 @@ class ImportTest < ActiveSupport::TestCase
     households(:willow_fen).update!(home_choice: "unit-#{lot.units.create!(name: "Unit 1").id}")
     save.update!(default_rental_owner: households(:vatore), house_rules: "Be kind", lifespan: "long", season_length: 28, played_aging: "active")
     odessa.small_businesses.create!(game_save: save, name: "Silver Thread", kind: "Tailor")
+    save.todos.create!(body: "Max the Logic skill", about_key: "sim-#{odessa.id}")
+    save.todos.create!(body: "Add a dock", kind: "prep", about_key: "lot-#{lot.id}", done: true)
+    save.todos.create!(body: "Rename the lots", kind: "idea", about_key: "world-#{worlds(:willow_creek).id}")
+    save.todos.create!(body: "Take screenshots", kind: "other")
 
     club = clubs(:garden_society)
     club.requirements.create!(kind: "age", value: "Teen")

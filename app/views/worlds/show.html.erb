@@ -2,7 +2,12 @@
 <% content_for :own_heading, "yes" %>
 <% sections = lots_by_neighborhood(@world, @save_lots) %>
 
-<%= render "shared/crumbs", trail: [ [ "Worlds & Lots", worlds_path ] ], name: @world.name %>
+<div class="record-top">
+  <%= render "shared/crumbs", trail: [ [ "Worlds & Lots", worlds_path ] ], name: @world.name %>
+  <% if todo_button?(@world) %>
+    <div class="record-actions"><%= render "todos/add_button", record: @world %></div>
+  <% end %>
+</div>
 
 <%= render "shared/record_heading", name: @world.name, color: "mint", caption: @world.pack,
       picture: image_tag(world_picture(@world), alt: "", width: 520, height: 400) do %>
@@ -13,6 +18,8 @@
 <% end %>
 
 <%= render "worlds/stats", world: @world, save_lots: @save_lots %>
+
+<%= render "todos/card", record: @world %>
 
 <nav class="jump-links jump-bar" aria-label="Neighborhoods">
   <strong>Jump to:</strong>

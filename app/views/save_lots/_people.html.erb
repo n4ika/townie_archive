@@ -89,7 +89,7 @@
       <% end %>
     </ul>
   </section>
-<% elsif occupant&.sims&.any? && type.allows_home_business? %>
+<% elsif type&.home_business? && occupant&.sims&.any? %>
   <div class="empty-state">
     <strong>No small business here yet</strong>
     <p>One of the Sims who live here can run a business from home.</p>

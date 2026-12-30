@@ -33,6 +33,10 @@ Rails.application.routes.draw do
     resource :export, only: :show, controller: "game_save_exports"
     resource :photos, only: :show, controller: "photo_downloads"
   end
+  resources :todos, path: "to-do", except: :show do
+    patch :check, on: :member
+    delete :done, on: :collection, to: "todos#clear_done"
+  end
   resource :import, only: %i[new create edit update show] do
     get :paste
     patch :fix

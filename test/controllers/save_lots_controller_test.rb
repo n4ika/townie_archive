@@ -107,7 +107,8 @@ class SaveLotsControllerTest < ActionDispatch::IntegrationTest
     get value_save_lot_url(@locked), headers: MODAL
     assert_redirected_to save_lot_url(@locked)
     get save_lot_url(@locked)
-    assert_select ".record-actions, .money, .card a[data-turbo-frame=modal], .record-notes a", 0
+    assert_select ".money, .card a[data-turbo-frame=modal], .record-notes a", 0
+    assert_equal [ "Add to-do" ], css_select(".record-actions a").map(&:text)
     assert_select ".app-main h2", text: "Mods & CC", count: 0
   end
 
@@ -256,13 +257,14 @@ class SaveLotsControllerTest < ActionDispatch::IntegrationTest
     assert_nil second.reload.save_lot
   end
 
-  test "a home shows who lives there, and offers a business to run from it" do
-    get save_lot_url(@lot)
-    assert_select ".empty-state strong", text: "No small business here yet", count: 0
-
+  test "a home shows who lives there, and only offers a business when it's a small business residential" do
     households(:willow_fen).update!(home_choice: "lot-#{@lot.id}")
     get save_lot_url(@lot)
     assert_select ".hand-line", "Odessa, with Clover"
+    assert_select ".empty-state strong", text: "No small business here yet", count: 0
+
+    @lot.update!(lot_type: LotType.create!(name: LotType::HOME_BUSINESS, category: "Housing", residential: true))
+    get save_lot_url(@lot)
     assert_select ".empty-state strong", "No small business here yet"
   end
 

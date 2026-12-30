@@ -6,6 +6,7 @@
 <div class="record-top">
   <%= render "shared/crumbs", trail: [ [ "Households", households_path ] ], name: @household.name %>
   <div class="record-actions">
+    <%= render "todos/add_button", record: @household %>
     <%= link_to "Edit", edit_household_path(@household), class: "button button-secondary", data: { turbo_frame: "modal" } %>
     <%= link_to "Delete", confirm_destroy_household_path(@household), class: "button button-secondary", data: { turbo_frame: "modal" } %>
   </div>
@@ -77,6 +78,8 @@
     <% end %>
   </section>
 </div>
+
+<%= render "todos/card", record: @household %>
 
 <section class="photo-section">
   <div class="photos-heading">

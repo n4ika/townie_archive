@@ -12,12 +12,14 @@
         trail: [ [ "Worlds & Lots", worlds_path ], [ @world.name, world_path(@world, anchor: (@save_lot.neighbourhood ? place : "Hidden lots").parameterize) ] ] %>
   <% if editable %>
     <div class="record-actions">
+      <%= render "todos/add_button", record: @save_lot %>
       <%= link_to "Edit", edit_save_lot_path(@save_lot), class: "button button-secondary", data: { turbo_frame: "modal" } %>
       <%= link_to "Reset to default", confirm_reset_save_lot_path(@save_lot), class: "button button-secondary", data: { turbo_frame: "modal" } %>
     </div>
-  <% elsif @save_lot.photo && Photo.on? %>
+  <% elsif todo_button?(@save_lot) || (@save_lot.photo && Photo.on?) %>
     <div class="record-actions">
-      <%= link_to "Change photo", edit_photo_path(photo_address(@save_lot)), class: "button button-secondary", data: { turbo_frame: "modal" } %>
+      <%= render "todos/add_button", record: @save_lot %>
+      <%= link_to "Change photo", edit_photo_path(photo_address(@save_lot)), class: "button button-secondary", data: { turbo_frame: "modal" } if @save_lot.photo && Photo.on? %>
     </div>
   <% end %>
 </div>
@@ -93,6 +95,8 @@
     </div>
   <% end %>
 </div>
+
+<%= render "todos/card", record: @save_lot %>
 
 <% if type&.rental? %><%= render "units/list", save_lot: @save_lot %><% end %>
 

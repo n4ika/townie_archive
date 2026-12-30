@@ -1,5 +1,6 @@
 <% game_save = @dashboard.game_save %>
 <% sections = Current.user.shown_dashboard_sections %>
+<% jumps = sections.except("to-do") # it's right under them %>
 <% content_for :title, "Dashboard" %>
 <% content_for :own_heading, "yes" %>
 <% content_for :heading do %>
@@ -23,10 +24,10 @@
 
 <% if @dashboard.blank? %>
   <%= render "home/welcome", game_save: game_save %>
-<% elsif sections.many? %>
+<% elsif jumps.many? %>
   <nav class="jump-links jump-bar dashboard-jumps" aria-label="Dashboard sections" data-controller="jump-links">
     <strong aria-hidden="true">Jump to:</strong>
-    <% sections.each do |id, label| %>
+    <% jumps.each do |id, label| %>
       <a href="#<%= id %>" class="jump-link" data-jump-links-target="link"><%= label %></a>
     <% end %>
   </nav>
@@ -38,7 +39,7 @@
 
 <%= render "home/account_setup", left: Current.user.setup_left if Current.user.setup_left.any? %>
 
-<%= render "home/sort_out", dashboard: @dashboard unless @dashboard.blank? %>
+<%= render "home/todos", dashboard: @dashboard if sections.key?("to-do") %>
 
 <%= render "home/totals", dashboard: @dashboard if sections.key?("totals") %>
 

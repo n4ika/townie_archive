@@ -13,7 +13,7 @@ class SaveExportTest < ActiveSupport::TestCase
     tabs = SaveExport.new(@save).tabs
 
     assert_equal [ "About this save", "Households", "Sims", "Relationships", "Pets", "Lots", "Units", "Small businesses", "Clubs", "Club members",
-                   "Dynasties", "Dynasty members", "Dynasty relationships", "Mods & CC" ], tabs.keys
+                   "Dynasties", "Dynasty members", "Dynasty relationships", "Mods & CC", "To-do" ], tabs.keys
     assert_equal [ "Household name", "World", "Lot", "Unit", "Funds", "Generation", "Roommates", "EA family", "Notes" ],
                  tabs["Households"].first.first(9)
     assert_equal [ "First name", "Last name", "Pronouns", "Age", "Life state", "Career", "Aspiration", "Household", "Notes", "Occupation" ],
@@ -64,6 +64,14 @@ class SaveExportTest < ActiveSupport::TestCase
     assert_equal 2, rows("Mods & CC").size
   end
 
+  test "to-dos say what they're about" do
+    [ "sim-#{@odessa.id}", "lot-#{@lot.id}", "world-#{worlds(:willow_creek).id}", "" ].each_with_index { |key, n| @save.todos.create!(body: "To-do #{n}", kind: "prep", about_key: key, done: n.zero?) }
+
+    assert_equal [ [ "Sim: Odessa Hartwell", "Yes" ], [ "Lot: Crick Cabana, Willow Creek", "No" ], [ "World: Willow Creek", "No" ], [ "Whole save", "No" ] ],
+                 rows("To-do").map { |row| row.values_at("About", "Done") }
+    assert_equal [ "Prep" ], rows("To-do").map { |row| row["Kind"] }.uniq
+  end
+
   test "things with the same name can be told apart" do
     twin = @save.households.create!(name: "Willow fen")
 
@@ -77,7 +85,7 @@ class SaveExportTest < ActiveSupport::TestCase
     zip = Zip::File.open_buffer(StringIO.new(SaveExport.new(@save).to_xlsx))
     zip.each { |entry| files[entry.name] = entry.get_input_stream.read.force_encoding("UTF-8") }
 
-    assert_equal 14, files.keys.grep(%r{worksheets/sheet\d+\.xml\z}).size
+    assert_equal 15, files.keys.grep(%r{worksheets/sheet\d+\.xml\z}).size
     assert_match "Mods &amp; CC", files["xl/workbook.xml"]
     assert files.values.any? { |xml| xml.include?("=1+1") }
     assert files.values.none? { |xml| xml.include?("<f>") }

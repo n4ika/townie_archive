@@ -1,0 +1,29 @@
+/* The to-do list */
+.quick-add { padding-right: 3px; display: grid; grid-template-columns: minmax(0, 1fr) 120px auto; gap: 10px; }
+.quick-add .form-errors { grid-column: 1 / -1; }
+
+.todo-tabs { width: fit-content; max-width: 100%; }
+.todo-tabs > * { white-space: nowrap; }
+
+.todo-list form { flex: none; display: flex; }
+.todo-list label { font-weight: var(--weight-bold); cursor: pointer; }
+.todo-list .todo-done label { color: var(--text-muted); font-weight: var(--weight-regular); }
+.todo-more { padding-top: var(--card-space); }
+
+/* What the website spotted, on yellow in both modes */
+.striped li.sort-out.sort-out { background: var(--yellow); color: var(--ink); }
+.sort-out .text-link { color: var(--blue); }
+.sort-out :focus-visible { outline-color: var(--blue); }
+.sort-out-mark { flex: none; width: 20px; color: var(--handwriting-on-paper); font-family: var(--font-hand); font-size: 1.5rem; line-height: 1; text-align: center; }
+
+@media (max-width: 699px) {
+  .quick-add { grid-template-columns: minmax(0, 1fr) auto; }
+  .quick-add .field:first-of-type { grid-column: 1 / -1; }
+  .todo-tabs { width: 100%; }
+  .todo-tabs.todo-tabs > * { padding-inline: 2px; font-size: 0.8125rem; }
+
+  /* The tag and links go under the words */
+  .todo-list li { flex-wrap: wrap; gap: 6px var(--space-3); }
+  .todo-list li > div { flex: 1 0 calc(100% - 20px - var(--space-3)); }
+  .todo-list li > div + * { margin-left: calc(20px + var(--space-3)); }
+}

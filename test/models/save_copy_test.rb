@@ -12,11 +12,14 @@ class SaveCopyTest < ActiveSupport::TestCase
 
   test "copies everything, connected to itself" do
     fill_the_save
+    [ "sim-#{@odessa.id}", "household-#{@fen.id}", "lot-#{@lot.id}", "" ].each { |key| @save.todos.create!(body: "About #{key}", about_key: key) }
     @save.update!(house_rules: "Be kind", lifespan: "short", season_length: 7)
     copy = duplicate
 
     assert_equal [ "Copy of Oakmere Legacy", "spring" ], [ copy.name, copy.starting_season ]
     assert_equal [ "Be kind", "short", 7 ], [ copy.house_rules, copy.lifespan, copy.season_length ]
+    assert_equal [ "Odessa Hartwell", "Willow Fen", "The Nook", nil ], copy.todos.order(:id).map { |todo| todo.about&.name }
+    assert copy.todos.filter_map(&:about).all? { |about| about.game_save == copy }
     odessa = copy.sims.find_by!(first_name: "Odessa")
     fen = copy.households.find_by!(name: "Willow Fen")
     lot = copy.save_lots.find_by!(lot: @lot.lot)
@@ -75,7 +78,9 @@ class SaveCopyTest < ActiveSupport::TestCase
     copy = duplicate(parts: %w[lots])
     assert_equal [ "The Nook", nil ], copy.save_lots.find_by!(lot: @lot.lot).then { |lot| [ lot.name, lot.owner_id ] }
 
+    @save.todos.create!(body: "Max the Logic skill", about_key: "sim-#{@odessa.id}")
     copy = duplicate(parts: [])
+    assert_nil copy.todos.sole.about
     assert_empty copy.sims
     assert_empty copy.households
   end

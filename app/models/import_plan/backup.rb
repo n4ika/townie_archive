@@ -12,7 +12,7 @@ module ImportPlan::Backup
 
   def backup_additions
     { "changed lot" => (@lots | @lot_owners.map(&:first)).size, "unit" => @units.size, "small business" => @businesses.size,
-      "club" => @clubs.size, "dynasty" => @dynasties.size, "mod or CC entry" => @library.size }
+      "club" => @clubs.size, "dynasty" => @dynasties.size, "mod or CC entry" => @library.size, "to-do" => @todos.size }
   end
 
   # Lots and units come before households, because a home has to be the right type to move into
@@ -25,7 +25,7 @@ module ImportPlan::Backup
   # The rest needs households and Sims to connect to
   def plan_backup
     @lot_owners.select! { |owner| owner[1] = owner_called(*owner) }
-    @businesses, @clubs, @dynasties, @ties, @library = [], [], [], [], []
+    @businesses, @clubs, @dynasties, @ties, @library, @todos = [], [], [], [], [], []
     @import.backup_rows("Small businesses").each { |row| plan_business(row) }
     @import.backup_rows("Clubs").each { |row| plan_club(row) }
     @import.backup_rows("Club members").each { |row| plan_club_member(row) }
@@ -33,6 +33,7 @@ module ImportPlan::Backup
     @import.backup_rows("Dynasty members").each { |row| plan_dynasty_member(row) }
     @import.backup_rows("Dynasty relationships").each { |row| plan_tie(row) }
     @import.backup_rows("Mods & CC").each { |row| plan_library_entry(row) }
+    @import.backup_rows("To-do").each { |row| plan_todo(row) }
   end
 
   # --- Lots and units ---
@@ -324,6 +325,30 @@ module ImportPlan::Backup
     }.to_set
   end
 
+  # --- To-dos ---
+
+  # One that's already in the save, word for word, isn't added again
+  def plan_todo(row)
+    return if row["To-do"].nil? || existing_todos.include?(key_for(row["To-do"]))
+
+    kind = choice(row, "Kind", "Kind of to-do", labels(Todo::KINDS.keys), otherwise: "It will be Other.") || "other"
+    record = Todo.new(body: row["To-do"], kind: kind, done: row["Done"] == "Yes")
+    return unless valid?(row, record, except: :game_save)
+
+    @todos << [ record, *todo_about(row) ]
+  end
+
+  # [ :sim_id, that Sim ], or nothing when it's about the whole save
+  def todo_about(row)
+    text = row["About"]
+    return if text.nil? || text == "Whole save"
+
+    world = World.find_by(name: text.delete_prefix("World: ")) if text.start_with?("World: ")
+    (world && [ :world_id, world ]) || used_by(text) || missing(row, "About", text, "The to-do will be about the whole save.")
+  end
+
+  def existing_todos = @existing_todos ||= Todo.where(game_save: @save).pluck(:body).map { |body| key_for(body) }.to_set
+
   # --- Shared ---
 
   # An export writes lists as "Caring; Bold"
@@ -352,6 +377,7 @@ module ImportPlan::Backup
     @dynasties.each { |dynasty| save_dynasty(dynasty) }
     @ties.each { |dynasty, other, kind| DynastyRelationship.create!(dynasty_id: dynasty.id, other_id: other.id, kind: kind) }
     @library.each { |entry| save_library_entry(entry) }
+    @todos.each { |record, column, about| record.update!(game_save: @save, **(column ? { column => about.id } : {})) }
     save_details
   end
 

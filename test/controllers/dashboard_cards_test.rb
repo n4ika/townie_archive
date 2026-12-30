@@ -38,8 +38,8 @@ class DashboardCardsTest < ActionDispatch::IntegrationTest
     @save.clubs.create!(name: "Night Owls")
     @save.dynasties.create!(name: "Ashgrove")
     get root_url
-    assert_select ".sort-out li", /1 club doesn.t have a leader/
-    assert_select ".sort-out li", /1 dynasty doesn.t have a head/
+    assert_select "li.sort-out", /1 club doesn.t have a leader/
+    assert_select "li.sort-out", /1 dynasty doesn.t have a head/
   end
 
   test "rentals get their own row of numbers" do
@@ -60,7 +60,7 @@ class DashboardCardsTest < ActionDispatch::IntegrationTest
 
   test "the jump links stay at the top" do
     get root_url
-    assert_select "nav.jump-links.dashboard-jumps[data-controller=jump-links] a[data-jump-links-target=link]", ShownParts::DASHBOARD.size
+    assert_select "nav.jump-links.dashboard-jumps[data-controller=jump-links] a[data-jump-links-target=link]", ShownParts::DASHBOARD.size - 1 # the to-do card is right under them
   end
 
   test "the buttons can be downloaded, on the dashboard and the landing page" do

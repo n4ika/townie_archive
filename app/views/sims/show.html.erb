@@ -7,6 +7,7 @@
 <div class="record-top">
   <%= render "shared/crumbs", trail: [ [ "Sims", sims_path ] ], name: @sim.name %>
   <div class="record-actions">
+    <%= render "todos/add_button", record: @sim %>
     <%= link_to "Edit", edit_sim_path(@sim), class: "button button-secondary", data: { turbo_frame: "modal" } %>
     <%= link_to "Delete", confirm_destroy_sim_path(@sim), class: "button button-secondary", data: { turbo_frame: "modal" } %>
   </div>
@@ -82,6 +83,8 @@
     <%= render "sims/traits_paper", sim: @sim %>
   </div>
 </div>
+
+<%= render "todos/card", record: @sim %>
 
 <%= render "sims/relationships", sim: @sim %>
 

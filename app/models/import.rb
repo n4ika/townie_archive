@@ -57,7 +57,7 @@ class Import < ApplicationRecord
     "Small businesses" => [ "Business name", "Owner" ], "Clubs" => [ "Club name" ], "Club members" => [ "Club", "Sim" ],
     "Dynasties" => [ "Dynasty name" ], "Dynasty members" => [ "Dynasty", "Sim", "Role" ],
     "Dynasty relationships" => [ "Dynasty", "Relationship", "Other dynasty" ], "Mods & CC" => [ "Name", "Type", "Category" ],
-    "Relationships" => [ "Sim", "Relationship", "Other Sim" ]
+    "Relationships" => [ "Sim", "Relationship", "Other Sim" ], "To-do" => [ "To-do", "Kind", "About" ]
   }.freeze
 
   belongs_to :user

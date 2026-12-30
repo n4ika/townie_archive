@@ -4,6 +4,7 @@ module ShownParts
   extend ActiveSupport::Concern
 
   DETAILS = {
+    "todo-menu" => [ "To-do in the menu", "Also the to-do cards on household, Sim, world and lot pages" ],
     "household-status" => [ "Household status", "Playing, Paused or Finished" ],
     "rental-details" => [ "Rental details", "Rent, lease length, rating and rules on each unit" ],
     "dynasty-levels" => [ "Dynasty prestige and unity", "The levels from 1 to 10" ]
@@ -11,7 +12,7 @@ module ShownParts
 
   # These are also the sections' ids on the dashboard
   DASHBOARD = {
-    "totals" => "Totals", "save-settings" => "Save settings", "population" => "Population", "households" => "Households",
+    "to-do" => "To-do", "totals" => "Totals", "save-settings" => "Save settings", "population" => "Population", "households" => "Households",
     "dynasties-clubs" => "Dynasties & clubs", "sims" => "Sims", "worlds-lots" => "Worlds & lots"
   }.freeze
 

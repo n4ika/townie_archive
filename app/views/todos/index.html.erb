@@ -1,0 +1,84 @@
+<% content_for :title, "To-do" %>
+<% content_for :own_heading, "yes" %>
+<% to_sort_out = rows_to_sort_out(@dashboard) %>
+<% total = @counts.values.sum %>
+
+<header>
+  <%= page_title "To-do" %>
+  <p class="text-muted">What to play, what to set up, and ideas for later in <%= Current.user.open_save.name %>.</p>
+</header>
+
+<%= form_with model: @todo, class: "quick-add" do |form| %>
+  <%= render "todos/errors", todo: @todo %>
+  <%= hidden_field_tag :tab, @tab, id: nil if @tab %>
+  <div class="field">
+    <%= form.label :body, "Add a to-do", class: "sr-only" %>
+    <%= form.text_field :body, required: true, maxlength: 200, autocomplete: "off", autofocus: flash[:todo_added].present?, placeholder: "Add a to-do, big or small…" %>
+  </div>
+  <div class="field">
+    <%= form.label :kind, "What kind?", class: "sr-only" %>
+    <%= form.select :kind, Todo::KINDS.invert.to_a %>
+  </div>
+  <%= form.submit "Add", class: "button button-primary" %>
+<% end %>
+
+<% if to_sort_out.any? %>
+  <section class="card">
+    <div class="card-heading">
+      <h2>To sort out</h2>
+      <span>Spotted for you</span>
+    </div>
+    <ul class="row-list striped todo-list">
+      <% to_sort_out.each do |text, path, warning| %>
+        <%= render "todos/sort_out_row", text: text, path: path, warning: warning %>
+      <% end %>
+    </ul>
+  </section>
+<% end %>
+
+<% if total.positive? %>
+  <nav class="tab-picker todo-tabs" aria-label="Kinds of to-dos">
+    <%= link_to todos_path, aria: { current: ("true" unless @tab) } do %>All (<span id="todos-all"><%= total %></span>)<% end %>
+    <% Todo::KINDS.each do |kind, name| %>
+      <%= link_to todos_path(kind: kind), aria: { current: ("true" if @tab == kind) } do %><%= kind == "idea" ? "Ideas" : name %> (<span id="todos-<%= kind %>"><%= @counts.fetch(kind, 0) %></span>)<% end %>
+    <% end %>
+  </nav>
+<% end %>
+
+<section class="card">
+  <div class="card-heading">
+    <h2>To do</h2>
+    <% if total.positive? && @tab.nil? %><span id="todos-left"><%= total %> left</span><% end %>
+  </div>
+
+  <% if @unfinished.any? %>
+    <ul class="row-list striped todo-list">
+      <% @unfinished.each do |todo| %><%= render "todos/row", todo: todo, on: nil, short: false %><% end %>
+    </ul>
+  <% elsif total.positive? %>
+    <div class="empty-state">
+      <strong>None of these right now</strong>
+    </div>
+  <% else %>
+    <div class="empty-state">
+      <strong><%= @done_count.positive? ? "All done!" : "Nothing to do yet!" %></strong>
+      <p>Play is for in the game. Prep is for building, CC and planning. Ideas can wait as long as you like.</p>
+    </div>
+  <% end %>
+</section>
+
+<% if @done_count.positive? %>
+  <section class="card">
+    <div class="card-heading">
+      <h2>Done</h2>
+      <%= button_to "Clear done", done_todos_path, method: :delete, class: "text-link",
+            form: { data: { turbo_confirm: "Clear #{pluralize(@done_count, "finished to-do")}? This can't be undone." } } %>
+    </div>
+    <ul class="row-list striped todo-list">
+      <% @finished.each do |todo| %><%= render "todos/row", todo: todo, on: nil, short: false %><% end %>
+    </ul>
+    <% if @done_count > @finished.size %>
+      <p class="todo-more"><%= link_to "Show all #{@done_count} done", todos_path(kind: @tab, done: "all"), class: "text-link" %></p>
+    <% end %>
+  </section>
+<% end %>

@@ -13,10 +13,6 @@
 .jump-bar .jump-link[aria-current="true"] { color: var(--text-primary); font-weight: var(--weight-bold); text-decoration: none; }
 .app-main .section[id] { scroll-margin-top: 56px; }
 
-/* To sort out */
-.sort-out .row-list li { padding: 3px 0; border: 0; }
-.sort-out .row-list strong { font-weight: var(--weight-regular); }
-
 .chart-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 14px; }
 .chart-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .chart-empty { color: var(--text-muted); font-size: var(--size-small); }

@@ -28,11 +28,11 @@ class DashboardPageTest < ActionDispatch::IntegrationTest
     assert_select ".sort-out strong", "1 Sim doesn't have a household"
     assert_select ".sort-out strong", "1 required mod or CC isn't installed"
 
-    assert_select ".sort-out li", 2
+    assert_select "li.sort-out", 2
 
     mods(:clutter).update!(installed: true)
     get root_url
-    assert_select ".sort-out li", 1
+    assert_select "li.sort-out", 1
 
     values = css_select(".sort-out input[type=hidden]").to_h { |input| [ input["name"], input["value"] ] }
     post dismissed_warnings_url, params: values.slice("key", "situation")

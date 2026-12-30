@@ -1,0 +1,39 @@
+<%= form_with model: todo, class: "form", data: { turbo_frame: "modal" } do |form| %>
+  <%= render "todos/errors", todo: todo %>
+  <%= hidden_field_tag :save, todo.game_save_id, id: nil %>
+
+  <div class="field">
+    <%= form.label :body, "To-do" %>
+    <%= form.text_field :body, required: true, maxlength: 200, autofocus: true, autocomplete: "off", placeholder: "e.g. Throw a birthday party" %>
+  </div>
+
+  <fieldset class="segments">
+    <legend>What kind?</legend>
+    <% Todo::KINDS.each do |kind, name| %>
+      <label><%= form.radio_button :kind, kind %> <span><%= name %></span></label>
+    <% end %>
+  </fieldset>
+
+  <% groups = about_groups(todo.game_save) %>
+  <div class="form-row" data-controller="about-picker">
+    <div class="field">
+      <label for="about-kind">About</label>
+      <%# No name, so only the menu beside it is sent %>
+      <select id="about-kind" data-about-picker-target="kind" data-action="about-picker#change">
+        <%= options_for_select([ [ "Whole save", "" ], *groups.map { |name, _| [ name.singularize, name ] } ]) %>
+      </select>
+    </div>
+
+    <div class="field" data-about-picker-target="field">
+      <%= form.label :about_key, "Which one?", data: { about_picker_target: "label" } %>
+      <input type="search" placeholder="Type to find it" autocomplete="off" aria-label="Find it by name" hidden
+             data-about-picker-target="search" data-action="about-picker#filter keydown.enter->about-picker#filter:prevent">
+      <%= form.select :about_key, grouped_options_for_select(groups, todo.about_key), { include_blank: "Whole save" }, data: { about_picker_target: "which" } %>
+    </div>
+  </div>
+
+  <div class="dialog-actions">
+    <button type="button" class="button button-secondary" data-action="dialog#close">Cancel</button>
+    <%= form.submit todo.new_record? ? "Add to-do" : "Save changes", class: "button button-primary" %>
+  </div>
+<% end %>

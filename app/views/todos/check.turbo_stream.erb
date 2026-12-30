@@ -1,0 +1,7 @@
+<%= turbo_stream.replace dom_id(@todo), partial: "todos/row", locals: { todo: @todo, on: params[:on].presence, short: params[:short].present? } %>
+<% counts = @todo.game_save.todos.unfinished.reorder(nil).group(:kind).count %>
+<%= turbo_stream.update "todos-all", counts.values.sum.to_s %>
+<%= turbo_stream.update "todos-left", "#{counts.values.sum} left" %>
+<% Todo::KINDS.each_key do |kind| %>
+  <%= turbo_stream.update "todos-#{kind}", counts.fetch(kind, 0).to_s %>
+<% end %>

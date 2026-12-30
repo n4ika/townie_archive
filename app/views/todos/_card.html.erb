@@ -1,0 +1,19 @@
+<%# On a Sim, household, lot or world page. With nothing to do, there's only the button at the top of the page. %>
+<% todos = Current.user.shows?("todo-menu") ? todos_for(record) : [] %>
+<% if todos.any? %>
+  <section class="card">
+    <div class="card-heading">
+      <h2>To-do</h2>
+      <%= link_to "Add to-do", add_todo_path(record), class: "text-link", data: { turbo_frame: "modal" } %>
+    </div>
+
+    <ul class="row-list striped todo-list">
+      <% todos.first(TodosHelper::TODO_CARD_ROWS).each do |todo| %>
+        <%= render "todos/row", todo: todo, on: Todo.key_for(record), short: false %>
+      <% end %>
+    </ul>
+
+    <% more = todos.size - TodosHelper::TODO_CARD_ROWS %>
+    <% if more.positive? %><p class="todo-more"><%= link_to "#{more} more on your to-do list", todos_path, class: "text-link" %></p><% end %>
+  </section>
+<% end %>

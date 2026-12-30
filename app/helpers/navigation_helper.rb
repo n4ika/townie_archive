@@ -3,13 +3,14 @@ module NavigationHelper
   def nav_items
     [
       [ "Dashboard", "dashboard", root_path ],
+      ([ "To-do", "todo", todos_path ] if Current.user.shows?("todo-menu")),
       [ "Worlds & Lots", "worlds", worlds_path ],
       [ "Households", "households", households_path ],
       [ "Sims", "sims", sims_path ],
       [ "Clubs", "clubs", clubs_path ],
       [ "Dynasties", "dynasties", dynasties_path ],
       [ "Mods & CC", "mods", mods_path ]
-    ]
+    ].compact
   end
 
   def nav_link(label, picture, path)

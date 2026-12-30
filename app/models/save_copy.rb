@@ -33,6 +33,7 @@ class SaveCopy
       copy_clubs if part?("clubs")
       copy_dynasties if part?("dynasties")
       copy_mods if part?("mods")
+      copy_todos
       copy_photos
       true
     end
@@ -127,6 +128,13 @@ class SaveCopy
     copy(attached) do |attachment|
       { sim_id: @sims[attachment.sim_id], household_id: @households[attachment.household_id],
         save_lot_id: @lots[attachment.save_lot_id] }
+    end
+  end
+
+  # One about a part that's left out is about the whole save in the copy
+  def copy_todos
+    copy(Todo.where(game_save_id: original.id)) do |todo|
+      { game_save_id: game_save.id, sim_id: @sims[todo.sim_id], household_id: @households[todo.household_id], save_lot_id: @lots[todo.save_lot_id] }
     end
   end
 

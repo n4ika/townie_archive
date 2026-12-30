@@ -21,7 +21,7 @@ class SaveExport
       "Lots" => lot_rows, "Units" => unit_rows, "Small businesses" => business_rows,
       "Clubs" => club_rows, "Club members" => club_member_rows,
       "Dynasties" => dynasty_rows, "Dynasty members" => dynasty_member_rows,
-      "Dynasty relationships" => dynasty_relationship_rows, "Mods & CC" => mod_rows
+      "Dynasty relationships" => dynasty_relationship_rows, "Mods & CC" => mod_rows, "To-do" => todo_rows
     }
   end
 
@@ -204,7 +204,16 @@ class SaveExport
     [ [ "Name", "Type", "Category", "Link", "Source", "Installed", "Required in this save", "Used by", "Notes", "Creator" ], *rows ]
   end
 
-  # "Sim: Odessa Hartwell" or "Lot: Crick Cabana, Willow Creek"
+  def todo_rows
+    rows = @game_save.todos.order(:created_at, :id).includes(:world).map do |todo|
+      about = todo.world ? "World: #{todo.world.name}" : (used_by(todo) if todo.about)
+      [ todo.body, Todo::KINDS[todo.kind], about || "Whole save", yes_no(todo.done) ]
+    end
+
+    [ [ "To-do", "Kind", "About", "Done" ], *rows ]
+  end
+
+  # "Sim: Odessa Hartwell" or "Lot: Crick Cabana, Willow Creek". Works for a to-do as well as an attached mod.
   def used_by(attachment)
     if attachment.sim_id then "Sim: #{sim_names[attachment.sim_id]}"
     elsif attachment.household_id then "Household: #{household_names[attachment.household_id]}"

@@ -1,0 +1,7 @@
+<%# Something the website spotted. It goes away once it's fixed, so there's no box to check. %>
+<li class="sort-out">
+  <span class="sort-out-mark" aria-hidden="true">!!</span>
+  <div><strong><%= text %></strong></div>
+  <%= link_to "View", path, class: "text-link", aria: { label: "View: #{text}" } %>
+  <%= button_to "Ignore", dismissed_warnings_path, params: warning, class: "text-link", aria: { label: "Ignore: #{text}" } %>
+</li>

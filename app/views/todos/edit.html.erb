@@ -1,0 +1,7 @@
+<%= render "shared/modal", title: "Edit to-do", subtitle: @todo.game_save.name do %>
+  <%= render "todos/form", todo: @todo %>
+
+  <div class="dialog-remove">
+    <%= button_to "Delete to-do", todo_path(@todo), method: :delete, class: "button button-danger" %>
+  </div>
+<% end %>

@@ -17,6 +17,12 @@
     <%= image_tag "nav/dynasties.png", alt: "", width: 28, height: 28 %>
     <span class="menu-text"><strong>Add a dynasty</strong><small>Head, heir and members</small></span>
   <% end %>
+  <% if Current.user.shows?("todo-menu") %>
+    <%= link_to new_todo_path, class: "menu-item", data: { turbo_frame: "modal" } do %>
+      <%= image_tag "nav/todo.png", alt: "", width: 28, height: 28 %>
+      <span class="menu-text"><strong>Add a to-do</strong><small>Something to play, prep or dream up</small></span>
+    <% end %>
+  <% end %>
   <%= link_to new_mod_path, class: "menu-item", data: { turbo_frame: "modal" } do %>
     <%= image_tag "nav/mods.png", alt: "", width: 28, height: 28 %>
     <span class="menu-text"><strong>Add a mod or CC</strong><small>Name, link and category</small></span>

@@ -1,0 +1,19 @@
+<%# What to sort out, then the oldest to-dos. Ideas stay on the To-do page. With neither, there's no card. %>
+<% to_sort_out = rows_to_sort_out(dashboard) %>
+<% room = [ TodosHelper::DASHBOARD_ROWS - to_sort_out.size, TodosHelper::LEAST_TODOS ].max %>
+<% todos = dashboard.game_save.todos.unfinished.where.not(kind: "idea").with_about.limit(room).to_a %>
+
+<% if to_sort_out.any? || todos.any? %>
+  <section id="to-do" class="card">
+    <div class="card-heading">
+      <h2>To-do</h2>
+      <%= link_to "View all", todos_path, class: "text-link", aria: { label: "View all to-dos" } %>
+    </div>
+    <ul class="row-list striped todo-list">
+      <% to_sort_out.each do |text, path, warning| %>
+        <%= render "todos/sort_out_row", text: text, path: path, warning: warning %>
+      <% end %>
+      <% todos.each do |todo| %><%= render "todos/row", todo: todo, on: nil, short: true %><% end %>
+    </ul>
+  </section>
+<% end %>

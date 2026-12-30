@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_30_000700) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_30_000800) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -491,6 +491,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_000700) do
     t.index ["save_lot_id"], name: "index_small_businesses_on_save_lot_id", unique: true
   end
 
+  create_table "todos", force: :cascade do |t|
+    t.bigint "game_save_id", null: false
+    t.string "body", null: false
+    t.string "kind", default: "play", null: false
+    t.datetime "done_at"
+    t.bigint "household_id"
+    t.bigint "sim_id"
+    t.bigint "save_lot_id"
+    t.bigint "world_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["game_save_id"], name: "index_todos_on_game_save_id"
+    t.index ["household_id"], name: "index_todos_on_household_id"
+    t.index ["save_lot_id"], name: "index_todos_on_save_lot_id"
+    t.index ["sim_id"], name: "index_todos_on_sim_id"
+    t.index ["world_id"], name: "index_todos_on_world_id"
+  end
+
   create_table "traits", force: :cascade do |t|
     t.string "name", null: false
     t.string "category"
@@ -616,6 +634,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_000700) do
   add_foreign_key "small_businesses", "game_saves"
   add_foreign_key "small_businesses", "save_lots", on_delete: :nullify
   add_foreign_key "small_businesses", "sims", column: "owner_id", on_delete: :cascade
+  add_foreign_key "todos", "game_saves", on_delete: :cascade
+  add_foreign_key "todos", "households", on_delete: :nullify
+  add_foreign_key "todos", "save_lots", on_delete: :nullify
+  add_foreign_key "todos", "sims", on_delete: :nullify
+  add_foreign_key "todos", "worlds", on_delete: :nullify
   add_foreign_key "units", "save_lots", on_delete: :cascade
   add_foreign_key "users", "game_saves", column: "current_game_save_id", on_delete: :nullify
 end

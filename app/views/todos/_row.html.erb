@@ -1,0 +1,24 @@
+<%# One to-do. "on" is what the page is about, so it isn't repeated in each row. "short" leaves out Edit. %>
+<li id="<%= dom_id(todo) %>" class="todo <%= "todo-done" if todo.done %>">
+  <%= form_with model: todo, url: check_todo_path(todo), method: :patch, class: "checkbox", data: { controller: "autosubmit", action: "change->autosubmit#submit" } do |form| %>
+    <%= hidden_field_tag :on, on, id: nil %>
+    <%= hidden_field_tag :short, ("1" if short), id: nil %>
+    <%= form.check_box :done, id: dom_id(todo, :done) %>
+  <% end %>
+
+  <div>
+    <%= label_tag dom_id(todo, :done), todo.body %>
+    <% if todo.about.nil? %>
+      <small>Whole save</small>
+    <% elsif todo.about_key != on %>
+      <small><%= link_to todo.about.name, todo.about %></small>
+    <% end %>
+  </div>
+
+  <%= todo_chip(todo) %>
+  <% if todo.done %>
+    <span class="step-done-note">done!</span>
+  <% elsif !short %>
+    <%= link_to "Edit", edit_todo_path(todo), class: "text-link", data: { turbo_frame: "modal" }, aria: { label: "Edit: #{todo.body}" } %>
+  <% end %>
+</li>

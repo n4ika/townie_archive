@@ -28,6 +28,11 @@ class LotType < ApplicationRecord
     name == VENUE
   end
 
+  # The type for a home that someone runs a business from
+  def home_business?
+    name == HOME_BUSINESS
+  end
+
   def allows_home_business?
     NO_HOME_BUSINESS.exclude?(name)
   end
