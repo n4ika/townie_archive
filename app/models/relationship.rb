@@ -1,5 +1,6 @@
 # Two Sims in the same save. other_sim is sim's relationship_type: "Mira is Odessa's Granddaughter".
 # From other_sim's side, the label is the type's reverse. A pair has at most one of each kind (family, friendship, romance).
+# "automatic" marks the ones FamilyChanges worked out, until a player changes them.
 class Relationship < ApplicationRecord
   belongs_to :sim
   belongs_to :other_sim, class_name: "Sim"

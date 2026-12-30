@@ -7,7 +7,7 @@
 
 <%= render "shared/modal", title: "Add relationship", subtitle: "Step 2 of 2 · #{@sim.name} and #{other.name}" do %>
   <% if open %>
-    <%= form_with url: sim_relationships_path(@sim), class: "form", data: { controller: "relationship-picker" } do |form| %>
+    <%= form_with url: sim_relationships_path(@sim), class: "form", data: { controller: "relationship-picker", relationship_picker_address_value: family_sim_relationships_path(@sim, other_sim_id: other.id) } do |form| %>
       <%= render "sim_relationships/errors", relationship: @relationship %>
       <%= hidden_field_tag :other_sim_id, other.id %>
 
@@ -37,9 +37,11 @@
       <% end %>
       <p class="dialog-hint" data-relationship-picker-target="hint"></p>
 
+      <%= turbo_frame_tag "family-changes", data: { relationship_picker_target: "family", action: "turbo:frame-load->relationship-picker#count change->relationship-picker#count" } %>
+
       <div class="dialog-actions">
         <%= link_to "Back", new_sim_relationship_path(@sim), class: "button button-secondary" %>
-        <%= form.submit "Add relationship", class: "button button-primary" %>
+        <%= form.submit "Add relationship", class: "button button-primary", data: { relationship_picker_target: "submit" } %>
       </div>
     <% end %>
   <% else %>

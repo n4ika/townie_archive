@@ -61,7 +61,10 @@ Rails.application.routes.draw do
   end
 
   resources :sims, only: [] do
-    resources :relationships, only: %i[new create edit update], controller: "sim_relationships"
+    resources :relationships, only: %i[new create edit update], controller: "sim_relationships" do
+      get :family, on: :collection
+      get :confirm_removal, on: :member
+    end
   end
 
   get "sims/:sim_id/skills", to: "sim_skills#index", as: :sim_skills

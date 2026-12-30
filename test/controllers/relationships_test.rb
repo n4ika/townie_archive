@@ -17,10 +17,10 @@ class RelationshipsTest < ActionDispatch::IntegrationTest
 
   test "step one lists the other Sims in the save" do
     get new_sim_relationship_url(@odessa), headers: MODAL
-    assert_select "dialog input[name=other_sim_id][value='#{@mira.id}']"
-    assert_select "dialog input[name=other_sim_id][value='#{@alden.id}']"
-    assert_select "dialog input[name=other_sim_id][value='#{@odessa.id}']", 0
-    assert_select "dialog input[name=other_sim_id][value='#{sims(:other_player).id}']", 0
+    links = css_select("dialog .finder-list a").map { |link| link["href"] }
+    assert_includes links, new_sim_relationship_path(@odessa, other_sim_id: @mira.id)
+    assert_includes links, new_sim_relationship_path(@odessa, other_sim_id: @alden.id)
+    assert_equal @odessa.game_save.sims.count - 1, links.size
   end
 
   test "a relationship shows on both pages, with labels for each Sim's pronouns" do

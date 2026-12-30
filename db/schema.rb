@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_26_000900) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_30_000100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -363,6 +363,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_26_000900) do
     t.bigint "relationship_type_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "automatic", default: false, null: false
     t.index ["other_sim_id"], name: "index_relationships_on_other_sim_id"
     t.index ["relationship_type_id"], name: "index_relationships_on_relationship_type_id"
     t.index ["sim_id", "other_sim_id"], name: "index_relationships_on_sim_id_and_other_sim_id"
