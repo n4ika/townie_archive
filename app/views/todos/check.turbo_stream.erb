@@ -5,3 +5,4 @@
 <% Todo::KINDS.each_key do |kind| %>
   <%= turbo_stream.update "todos-#{kind}", counts.fetch(kind, 0).to_s %>
 <% end %>
+<%= turbo_stream.update "all-done-duck", counts.empty? ? all_done_duck : "" %>

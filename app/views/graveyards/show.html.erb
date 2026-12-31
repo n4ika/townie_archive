@@ -13,6 +13,7 @@
     <span class="graveyard-stars" aria-hidden="true"></span>
     <span class="graveyard-clouds" aria-hidden="true"></span>
     <span class="graveyard-moon" aria-hidden="true"></span>
+    <%= render "ducks/duck", lines: DucksHelper::GRAVEYARD_LINES, style: "duck-graveyard", daily: "graveyard" if ducks? %>
     <ul>
       <%= render partial: "deaths/headstone", collection: @deaths, as: :death %>
     </ul>

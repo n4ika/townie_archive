@@ -9,7 +9,8 @@ module ShownParts
     "deaths" => [ "Deaths and the graveyard", "Record a death on Sims and pets, and see their headstones" ],
     "household-status" => [ "Household status", "Playing, Paused or Finished" ],
     "rental-details" => [ "Rental details", "Rent, lease length, rating and rules on each unit" ],
-    "dynasty-levels" => [ "Dynasty prestige and unity", "The levels from 1 to 10" ]
+    "dynasty-levels" => [ "Dynasty prestige and unity", "The levels from 1 to 10" ],
+    "ducks" => [ "Ducks", "One might turn up" ]
   }.freeze
 
   # These are also the sections' ids on the dashboard

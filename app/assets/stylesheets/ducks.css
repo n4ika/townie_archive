@@ -1,0 +1,75 @@
+/* The ducks. They look the same in every theme. duck_controller.js moves them. */
+.duck { width: var(--duck); position: relative; }
+:is(.duck, .duck-parade, #duck-counter)[hidden], #all-done-duck:empty { display: none; }
+.duck-button { width: 100%; padding: 0; display: block; background: none; border: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.duck img { width: 100%; height: auto; display: block; }
+
+/* Press it and it squashes, with its eyes shut. Let go and it springs back. */
+.duck-front { position: relative; display: block; transform-origin: 50% 100%; }
+.duck-happy-face { position: absolute; inset: 0; opacity: 0; }
+:is(.duck-button:active, .duck-happy) .duck-happy-face { opacity: 1; }
+.duck-plus { position: absolute; z-index: 2; top: 0; right: 0; color: #a82a58; font-family: var(--font-heading); font-size: 1.5rem; line-height: 1; -webkit-text-stroke: 5px #ffffff; paint-order: stroke fill; pointer-events: none; }
+
+.duck-bubble { position: absolute; bottom: calc(100% + 12px); left: 50%; translate: -35% 0; width: max-content; max-width: 300px; padding: 5px 14px 8px; background: #ffffff; border: 2px solid #1a1a1a; box-shadow: 3px 3px 0 #1a1a1a; color: #a82a58; font-family: var(--font-hand); font-size: 1.5rem; line-height: 1.15; text-wrap: balance; }
+.duck-bubble::after { content: ""; position: absolute; bottom: -8px; left: 28%; width: 12px; height: 12px; background: #ffffff; border: solid #1a1a1a; border-width: 0 2px 2px 0; rotate: 45deg; }
+
+/* The one that visits. It's at the bottom of the window, and the bubble goes above its head once it's up. */
+.duck-visitor { --duck: 190px; position: fixed; z-index: 20; right: 24px; bottom: 0; }
+.duck-visitor .duck-button { translate: 0 100%; }
+.duck-visitor .duck-bubble { z-index: 1; right: 0; bottom: calc(78% + 12px); left: auto; translate: none; max-width: 280px; visibility: hidden; }
+.duck-visitor .duck-bubble::after { right: 90px; left: auto; }
+.duck-visitor.duck-talking .duck-bubble { visibility: visible; }
+.duck-visitor .duck-back, .duck-leaving .duck-front { display: none; }
+.duck-visitor.duck-leaving .duck-back { width: 75%; margin: 0 auto; padding-top: 6%; display: block; }
+
+/* Behind the picket fence. The list of headstones is on top of it, so clicks go through to the duck. */
+.graveyard ul, .graveyard::before, .graveyard::after { pointer-events: none; }
+.graveyard .headstone { pointer-events: auto; }
+.duck-graveyard { --duck: 128px; position: absolute; z-index: -2; right: 56px; bottom: 92px; }
+.duck-graveyard .duck-bubble { font-size: 1.375rem; }
+.duck-graveyard.duck-on-grass { --duck: 68px; z-index: 1; right: 8px; bottom: 4px; }
+.duck-on-grass .duck-bubble { right: 2px; left: auto; translate: none; visibility: hidden; }
+.duck-on-grass .duck-bubble::after { right: 32px; left: auto; }
+.duck-on-grass.duck-talking .duck-bubble { visibility: visible; }
+
+/* When the last to-do is done */
+#all-done-duck { padding-top: 58px; }
+.duck-standing { --duck: 200px; margin: 0 auto; }
+
+/* The parade. Only the ducks can be clicked, and only they move, so the page can't scroll sideways. */
+.duck-parade { position: fixed; z-index: 20; inset: auto 0 0; height: 240px; overflow: clip; pointer-events: none; }
+.duck-parade > div { position: absolute; bottom: -8px; left: 0; width: max-content; display: flex; align-items: flex-end; gap: 34px; }
+.duck-marcher { --duck: 86px; }
+.duck-marcher .duck-button { pointer-events: auto; }
+.duck-marcher .duck-bubble { left: 6px; translate: none; font-size: 1.25rem; visibility: hidden; }
+.duck-marcher .duck-bubble::after { left: 24px; }
+.duck-marcher.duck-talking { z-index: 1; }
+.duck-marcher.duck-talking .duck-bubble { visibility: visible; }
+.duck-leader { --duck: 150px; }
+.duck-leader .duck-bubble { left: 20px; max-width: none; font-size: 1.5rem; }
+.duck-leader .duck-bubble::after { left: 40px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .duck-front { transition: transform 0.55s cubic-bezier(0.25, 2.2, 0.45, 1); }
+  :is(.duck-button:active, .duck-squeezed) .duck-front { transform: scale(1.12, 0.8); transition: transform 0.08s ease-out; }
+  .duck-plus { animation: duck-plus-floats 1.2s ease-out forwards; }
+  .duck-standing { animation: duck-pops-in 0.45s cubic-bezier(0.3, 1.5, 0.6, 1); }
+  .duck-marcher .duck-button { animation: duck-bobs 0.9s ease-in-out infinite alternate; }
+  .duck-marcher:nth-child(even) .duck-button { animation-delay: -0.45s; }
+}
+@keyframes duck-plus-floats { 60% { opacity: 1; } to { opacity: 0; transform: translateY(-46px); } }
+@keyframes duck-pops-in { from { opacity: 0; transform: translateY(40px); } }
+@keyframes duck-bobs { from { transform: rotate(-4deg); } to { transform: translateY(-9px) rotate(4deg); } }
+
+@media (max-width: 699px) {
+  .duck-visitor { --duck: 112px; right: 10px; }
+  .duck-visitor .duck-bubble { font-size: 1.25rem; }
+  .duck-visitor .duck-bubble::after { right: 48px; }
+  .duck-graveyard { --duck: 96px; right: 24px; }
+  .duck-graveyard .duck-bubble { right: -12px; left: auto; translate: none; }
+  .duck-graveyard .duck-bubble::after { right: 60px; left: auto; }
+  .duck-standing { --duck: 160px; }
+  .duck-marcher { --duck: 68px; }
+  .duck-leader { --duck: 108px; }
+  .duck-leader .duck-bubble { font-size: 1.25rem; }
+}

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_30_001300) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_30_001400) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -590,6 +590,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_001300) do
     t.string "setup_left", default: [], null: false, array: true
     t.string "packs_off", default: [], null: false, array: true
     t.bigint "hidden_world_ids", default: [], null: false, array: true
+    t.integer "ducks_collected", default: 0, null: false
     t.index ["current_game_save_id"], name: "index_users_on_current_game_save_id"
     t.index ["email_address"], name: "index_users_on_email_address", unique: true
   end

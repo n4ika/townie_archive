@@ -67,6 +67,9 @@
   <% end %>
 </section>
 
+<%# check.turbo_stream.erb fills this in when the last one is checked off %>
+<div id="all-done-duck"><%= all_done_duck if total.zero? && @done_count.positive? %></div>
+
 <% if @done_count.positive? %>
   <section class="card">
     <div class="card-heading">

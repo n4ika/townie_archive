@@ -1,0 +1,9 @@
+<%# Out of sight until the first duck, so it stays a surprise. duck_controller.js adds to it. %>
+<% count = Current.user.ducks_collected %>
+<%= tag.section id: "duck-counter", class: "side-box visitors-box", aria: { label: "Ducks" }, data: { count: count }, hidden: count.zero? do %>
+  <p class="side-title">Ducks</p>
+  <div class="side-body">
+    <p><%= visitor_digits(count) %></p>
+    <p class="text-muted" data-words><%= "duck".pluralize(count) %> collected</p>
+  </div>
+<% end %>

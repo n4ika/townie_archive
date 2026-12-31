@@ -1,0 +1,11 @@
+<%# Where the visiting duck and the parade wait. Turbo leaves it out of its saved pages, so going back never shows a duck halfway up. %>
+<%= tag.div data: { controller: "duck", turbo_temporary: true, duck_collect_url_value: (collected_ducks_path if authenticated?) } do %>
+  <%= render "ducks/duck", lines: DucksHelper::VISITOR_LINES, goodbyes: DucksHelper::GOODBYE_LINES, style: "duck-visitor", hidden: true, back: true %>
+
+  <div class="duck-parade" aria-hidden="true" hidden data-duck-target="parade">
+    <div>
+      <%= render "ducks/duck", lines: DucksHelper::LEADER_LINES, style: "duck-marcher duck-leader duck-talking" %>
+      <% 6.times do %><%= render "ducks/duck", lines: DucksHelper::MARCHER_LINES, style: "duck-marcher" %><% end %>
+    </div>
+  </div>
+<% end %>

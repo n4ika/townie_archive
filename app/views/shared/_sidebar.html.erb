@@ -61,5 +61,6 @@
     </div>
   </nav>
 
+  <%= render "ducks/counter" if ducks? %>
   <%= render "shared/site_buttons" if current_page?(root_path) %>
 </aside>

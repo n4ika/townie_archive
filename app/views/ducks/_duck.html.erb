@@ -1,0 +1,12 @@
+<%# One duck and its speech bubble. Click it for another line. It's only decoration, so screen readers and the Tab key skip it.
+    daily is a name for the ducks that are always on their page, because those can only be collected once a day. %>
+<%= tag.div class: [ "duck", style ], hidden: local_assigns[:hidden], aria: { hidden: true }, data: { lines: lines.to_json, goodbyes: local_assigns[:goodbyes]&.to_json, daily: local_assigns[:daily] } do %>
+  <span class="duck-bubble"><%= lines.first %></span>
+  <button type="button" class="duck-button" tabindex="-1">
+    <span class="duck-front">
+      <%= image_tag "ducks/front.webp", alt: "", width: 400, height: 442, loading: "lazy" %>
+      <%= image_tag "ducks/happy.webp", alt: "", width: 400, height: 442, loading: "lazy", class: "duck-happy-face" %>
+    </span>
+    <% if local_assigns[:back] %><%= image_tag "ducks/back.webp", alt: "", width: 311, height: 361, loading: "lazy", class: "duck-back" %><% end %>
+  </button>
+<% end %>
