@@ -29,6 +29,15 @@ class SpreadsheetReaderTest < ActiveSupport::TestCase
     end
   end
 
+  test "the template's other tabs are the ones an import knows" do
+    sheets = read(Rails.public_path.join(ImportsHelper::TEMPLATE_FILE.delete_prefix("/")).binread)
+
+    %w[Relationships To-do Holidays].each do |name|
+      assert_empty Import::BACKUP_TABS[name] - sheets[name].first.last, name
+      assert_equal 1, sheets[name].size, "#{name} should only have headings"
+    end
+  end
+
   test "explains what's wrong with a file" do
     assert_match(/couldn't open/, assert_raises(SpreadsheetReader::Unreadable) { read("not a spreadsheet") }.message)
     assert_match(/xlsx or .csv/, assert_raises(SpreadsheetReader::Unreadable) { read("x", name: "sims.pdf") }.message)

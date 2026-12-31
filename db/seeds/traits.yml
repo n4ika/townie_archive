@@ -2821,7 +2821,7 @@
   ages: [infant, toddler, child, teen, young_adult, adult, elder]
   pack: Royalty & Legacy
   club_requirement: false
-- name: Moderate Cretive Affinity
+- name: Moderate Creative Affinity
   kind: reward
   category: Inherited
   ages: [infant, toddler, child, teen, young_adult, adult, elder]

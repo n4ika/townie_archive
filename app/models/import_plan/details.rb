@@ -54,13 +54,14 @@ module ImportPlan::Details
   end
 
   def plan_relationship(row)
-    return unless row["Sim"] && row["Other Sim"] && row["Relationship"]
+    name, label, other_name = needed(row, "Sim", "a Sim"), needed(row, "Relationship", "a relationship"), needed(row, "Other Sim", "the other Sim")
+    return unless name && label && other_name
 
-    sim = sim_called(row["Sim"]) || missing(row, "Sim", row["Sim"], "Their relationship will be skipped.")
-    other = sim_called(row["Other Sim"]) || missing(row, "Sim", row["Other Sim"], "Their relationship will be skipped.")
-    type = relationship_types[Import.simplify(row["Relationship"])] || missing(row, "Relationship", row["Relationship"], "It will be skipped.")
+    sim = sim_called(name) || missing(row, "Sim", name, "Their relationship will be skipped.")
+    other = sim_called(other_name) || missing(row, "Sim", other_name, "Their relationship will be skipped.")
+    type = relationship_types[Import.simplify(label)] || missing(row, "Relationship", label, "It will be skipped.")
     return unless sim && other && type && !sim.equal?(other)
-    return if [ sim, other ].none?(ImportPlan::Member) # both were here before, so they stay as they are
+    return if [ sim, other ].none?(ImportPlan::Member) && (existing_ties.include?([ [ sim.id, other.id ].sort, type.kind ]) || "#{name} #{other_name}".match?(/ #\d/))
     return if @relationships.any? { |one, two, kept| kept.kind == type.kind && [ one, two ].all? { |each| each.equal?(sim) || each.equal?(other) } }
 
     # "Sim is Other Sim's type" is saved from Other Sim's side
@@ -68,7 +69,14 @@ module ImportPlan::Details
       return add_problem("romance.#{row.key}", row.title, "Romance isn't available for children, or between a teen and an adult. It will be skipped.")
     end
 
-    @relationships << [ other, sim, type ]
+    @relationships << [ other, sim, type, row["Automatic"] == "Yes" ]
+  end
+
+  # Two Sims who were here before keep the relationships they have, and can get new kinds.
+  # A name with a number is one of several from an export, so we can't tell who it is here.
+  def existing_ties
+    @existing_ties ||= Relationship.where(sim_id: Sim.where(game_save: @save).select(:id)).joins(:relationship_type)
+                                   .pluck(:sim_id, :other_sim_id, "relationship_types.kind").to_set { |sim_id, other_id, kind| [ [ sim_id, other_id ].sort, kind ] }
   end
 
   def record_of(sim) = sim.is_a?(ImportPlan::Member) ? sim.record : sim
@@ -92,7 +100,7 @@ module ImportPlan::Details
   def save_sim_details
     traits = @sim_details.flat_map { |member, chosen, _| chosen.map { |trait| { sim_id: member.id, trait_id: trait.id } } }
     skills = @sim_details.flat_map { |member, _, levels| levels.map { |skill, level| { sim_id: member.id, skill_id: skill.id, level: level } } }
-    ties = @relationships.map { |sim, other, type| { sim_id: sim.id, other_sim_id: other.id, relationship_type_id: type.id } }
+    ties = @relationships.map { |sim, other, type, automatic| { sim_id: sim.id, other_sim_id: other.id, relationship_type_id: type.id, automatic: automatic } }
 
     SimTrait.insert_all!(traits) if traits.any?
     SimSkill.insert_all!(skills) if skills.any?

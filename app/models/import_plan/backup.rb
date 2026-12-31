@@ -224,8 +224,8 @@ module ImportPlan::Backup
     end.first(Dynasty::MAX_CHOICES)
   end
 
-  def known(row, field, label, names)
-    found, unknown = items(row[field]).partition { |name| names.include?(name) }
+  def known(row, field, label, names, among: items(row[field]))
+    found, unknown = among.partition { |name| names.include?(name) }
     unknown.each { |name| missing(row, label, name, "It will be left out.") }
     found
   end
@@ -335,19 +335,30 @@ module ImportPlan::Backup
     return if row["To-do"].nil? || existing_todos.include?(key_for(row["To-do"]))
 
     kind = choice(row, "Kind", "Kind of to-do", labels(Todo::KINDS.keys), otherwise: "It will be Other.") || "other"
-    record = Todo.new(body: row["To-do"], kind: kind, done: row["Done"] == "Yes")
+    record = Todo.new(body: row["To-do"], kind: kind, done: yes?(row, "Done", "Done"))
     return unless valid?(row, record, except: :game_save)
 
     @todos << [ record, *todo_about(row) ]
   end
 
-  # [ :sim_id, that Sim ], or nothing when it's about the whole save
+  # [ :sim_id, that Sim ], or nothing when it's about the whole save.
+  # An export says "Sim: Odessa Hartwell". In the template, just the name is enough.
   def todo_about(row)
     text = row["About"]
     return if text.nil? || text == "Whole save"
 
     world = World.find_by(name: text.delete_prefix("World: ")) if text.start_with?("World: ")
-    (world && [ :world_id, world ]) || used_by(text) || missing(row, "About", text, "The to-do will be about the whole save.")
+    (world && [ :world_id, world ]) || used_by(text) || about_called(text) || missing(row, "About", text, "The to-do will be about the whole save.")
+  end
+
+  # A Sim first, then a household, a world or a lot
+  def about_called(name)
+    if (sim = sim_called(name)) then [ :sim_id, sim ]
+    elsif (household = look_up(name, homes_by_name, existing_households)) then [ :household_id, household ]
+    elsif (world = World.all.find { |each| key_for(each.name) == key_for(name) }) then [ :world_id, world ]
+    elsif (save_lot = find_lot(name, nil)) then [ :save_lot_id, save_lot ]
+    else used_by("Lot: #{name}")
+    end
   end
 
   def existing_todos = @existing_todos ||= Todo.where(game_save: @save).pluck(:body).map { |body| key_for(body) }.to_set
@@ -364,7 +375,7 @@ module ImportPlan::Backup
     day = number(row, "Day", 1..Holiday::LONGEST_SEASON, "Day of the season", otherwise: "It will be on day 1.") || 1
     day_off = choice(row, "Day off", "Day off", days_off, otherwise: "It will be Work and school.") || "everyone"
     holiday = Holiday.new(name: row["Holiday name"], season: season, day: day, day_off: day_off, notes: row["Notes"],
-                          traditions: known(row, "Traditions", "Tradition", Holiday::TRADITIONS).first(Holiday::MAX_TRADITIONS),
+                          traditions: known(row, "Traditions", "Tradition", Holiday::TRADITIONS, among: entries(row["Traditions"])).first(Holiday::MAX_TRADITIONS),
                           own_traditions: items(row["Your own traditions"]).join("\n"))
     @holidays << holiday if valid?(row, holiday, except: :game_save)
   end
@@ -390,7 +401,8 @@ module ImportPlan::Backup
     place = nil if save_lot.nil? && place != "gone"
     death = Death.new(cause: row["Cause"], happened: row["When"], ghost: yes?(row, "Playable ghost", "Playable ghost"), resting_place: place,
                       save_lot: save_lot, note: row["Note"], former_life_state: row["Life state before"])
-    @deaths << [ death, who, household ] if valid?(row, death)
+    spouse = row["Marriage ended with"] && sim_called(row["Marriage ended with"])
+    @deaths << [ death, who, household, spouse ] if valid?(row, death)
   end
 
   def new_pet(name, household)
@@ -428,9 +440,16 @@ module ImportPlan::Backup
     @ties.each { |dynasty, other, kind| DynastyRelationship.create!(dynasty_id: dynasty.id, other_id: other.id, kind: kind) }
     @library.each { |entry| save_library_entry(entry) }
     @todos.each { |record, column, about| record.update!(game_save: @save, **(column ? { column => about.id } : {})) }
-    @deaths.each { |death, who, household| death.update!((who.record.is_a?(Pet) ? :pet_id : :sim_id) => who.id, household_id: household&.id) }
+    @deaths.each { |death, who, household, spouse| save_death(death, who, household, spouse) }
     save_details
     save_holidays
+  end
+
+  # With the marriage it ended, so bringing them back to life can restore it
+  def save_death(death, who, household, spouse)
+    pair = spouse ? [ who.id, spouse.id ] : []
+    marriage = Relationship.joins(:relationship_type).find_by(sim_id: pair, other_sim_id: pair, relationship_types: { name: "Late spouse" })
+    death.update!((who.record.is_a?(Pet) ? :pet_id : :sim_id) => who.id, household_id: household&.id, relationship_id: marriage&.id)
   end
 
   # After the save's settings, because the seasons here might be shorter than the ones in the export

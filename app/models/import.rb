@@ -50,8 +50,8 @@ class Import < ApplicationRecord
 
   TEMPLATE_HELP = %w[starthere example lists].freeze # tabs that never hold anything to import
 
-  # The other tabs in an export, with the headings that prove that's what they are.
-  # Nobody types these by hand, so their columns don't need matching.
+  # The other tabs in an export, with the headings that prove that's what they are, so their columns don't need matching.
+  # The template has Relationships, To-do and Holidays too.
   BACKUP_TABS = {
     "About this save" => [ "Save" ], "Lots" => [ "World", "Lot" ], "Units" => [ "World", "Lot", "Unit" ],
     "Small businesses" => [ "Business name", "Owner" ], "Clubs" => [ "Club name" ], "Club members" => [ "Club", "Sim" ],

@@ -33,7 +33,7 @@
 
     <% if @import.backup.any? %>
       <fieldset class="backup-tabs">
-        <legend>Also in this export</legend>
+        <legend>Also in this file</legend>
         <% @import.backup.each_with_index do |(name, tab), index| %>
           <div class="checkbox">
             <%= check_box_tag "backup[]", name, tab["use"], id: "backup-#{index}" %>

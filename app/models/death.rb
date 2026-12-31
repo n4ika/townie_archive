@@ -83,6 +83,9 @@ class Death < ApplicationRecord
     @marriage ||= Relationship.involving(sim).joins(:relationship_type).find_by(relationship_types: { name: "Spouse" })
   end
 
+  # Who the marriage this death ended was with
+  def spouse_id = relationship && ([ relationship.sim_id, relationship.other_sim_id ] - [ sim_id ]).first
+
   # Saves it, and changes what follows from it. True if it worked.
   def record!
     adding = new_record?

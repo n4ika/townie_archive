@@ -179,6 +179,49 @@ class ImportTest < ActiveSupport::TestCase
     assert_equal [ "Mother" ], Relationship.involving(cosima).map { |row| row.label_for(cosima) }
   end
 
+  test "an export remembers which relatives are automatic, and the marriage a death ended" do
+    RelationshipType.find_or_create_by!(name: "Late spouse") { |type| type.assign_attributes(relationship_types(:spouse).attributes.slice("kind", "ages", "pack", "position").merge("feminine" => "Late wife", "masculine" => "Late husband", "reverse_name" => "Late spouse")) }
+    odessa, first_save = sims(:odessa), game_saves(:one)
+    theo = first_save.sims.create!(first_name: "Theo", age: "elder")
+    ada = first_save.sims.create!(first_name: "Ada", age: "adult")
+    Relationship.create!(sim: odessa, other_sim: theo, relationship_type: relationship_types(:spouse))
+    Relationship.create!(sim: odessa, other_sim: ada, relationship_type: relationship_types(:cousin), automatic: true)
+    Death.for(theo, cause: "Old age").record!
+
+    import_tabs(tabs_of(first_save)).plan.save!
+    odessa, theo, ada = %w[Odessa Theo Ada].map { |name| @save.sims.find_by!(first_name: name) }
+    assert_predicate Relationship.between(odessa, ada).sole, :automatic?
+    assert_not Relationship.between(odessa, theo).sole.automatic?
+
+    Death.find_by!(sim: theo).undo!
+    assert_equal "Spouse", Relationship.between(odessa, theo).sole.relationship_type.name
+  end
+
+  test "Sims who are already in the save can get relationships, but keep the ones they have" do
+    odessa, mira = %w[Odessa Mira].map { |name| @save.sims.create!(first_name: name, age: "adult") }
+    Relationship.create!(sim: odessa, other_sim: mira, relationship_type: relationship_types(:cousin))
+    start("Relationships" => [ [ "Sim", "Relationship", "Other Sim" ], [ "Mira", "Sibling", "Odessa" ], [ "Mira", "Friend", "Odessa" ] ]).plan.save!
+
+    assert_equal [ "Cousin", "Friend" ], Relationship.between(odessa, mira).map { |row| row.relationship_type.name }.sort
+  end
+
+  test "the template's extra tabs come in, with plain names" do
+    plan = start(
+      "Sims" => [ [ "First name", "Household" ], [ "Pip", "Vale" ] ],
+      "Relationships" => [ [ "Sim", "Relationship", "Other Sim" ], [ "Pip", "Friend", nil ] ],
+      "To-do" => [ [ "To-do", "Kind", "About", "Done" ], [ "Teach a skill", "Play", "Pip", "Yes" ], [ "Paint the walls", "Prep", "vale", nil ],
+                   [ "Fill it up", "Idea", "Willow Creek", nil ], [ "Add a dock", "Prep", "Crick Cabana, Willow Creek", nil ], [ "Back up", nil, nil, nil ] ],
+      "Holidays" => [ [ "Holiday name", "Season", "Day", "Day off", "Traditions" ], [ "Harvestfest", "Fall", "4", "Work and school", "Grand Meal, Decorate" ] ]
+    ).plan
+
+    assert_equal [ "Missing the other Sim. It will be skipped." ], plan.problems.map(&:text)
+    plan.save!
+    todos = @save.todos.order(:id).to_a
+    assert_equal [ "Pip", "Vale", "Willow Creek", "Crick Cabana", nil ], todos.map { |todo| todo.about&.name }
+    assert_equal [ true, false, false, false, false ], todos.map(&:done)
+    assert_equal [ "Decorate", "Grand Meal" ], @save.holidays.sole.traditions
+  end
+
   test "bringing an export back twice adds nothing the second time" do
     fill_the_first_save
     import_tabs(tabs_of(game_saves(:one))).plan.save!

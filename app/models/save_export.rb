@@ -71,7 +71,7 @@ class SaveExport
       [ "Exported", Time.current.utc.strftime("%-d %B %Y, %H:%M UTC") ],
       [ "Lot names", "Every tab uses the lot's name in the game. If you renamed it, your name is on the Lots tab." ],
       [ "Names with a number", "Two things share that name. The number matches the ID column on their own tab." ],
-      [ "Relationships", "Each row reads: Sim is Other Sim's relationship. Cosima · Child · Odessa means Cosima is Odessa's child." ],
+      [ "Relationships", "Each row reads: Sim is Other Sim's relationship. Cosima · Child · Odessa means Cosima is Odessa's child. Automatic ones were worked out from the others." ],
       [ "Mods & CC", "Your whole library, with what this save needs and where it's used." ]
     ]
   end
@@ -102,10 +102,10 @@ class SaveExport
   # Each pair once, reading "Sim is Other Sim's Relationship": Cosima Hartwell · Child · Odessa Hartwell
   def relationship_rows
     rows = Relationship.where(sim_id: sims.map(&:id)).includes(:relationship_type).map do |row|
-      [ sim_names[row.other_sim_id], row.relationship_type.name, sim_names[row.sim_id] ]
+      [ sim_names[row.other_sim_id], row.relationship_type.name, sim_names[row.sim_id], yes_no(row.automatic?) ]
     end
 
-    [ [ "Sim", "Relationship", "Other Sim" ], *rows.sort ]
+    [ [ "Sim", "Relationship", "Other Sim", "Automatic" ], *rows.sort ]
   end
 
   def pet_rows
@@ -207,12 +207,12 @@ class SaveExport
 
   # Playable ghosts are here too
   def death_rows
-    rows = Death.in_save(@game_save).order(:created_at, :id).includes(:pet).map do |death|
+    rows = Death.in_save(@game_save).order(:created_at, :id).includes(:pet, :relationship).map do |death|
       [ death.pet ? death.pet.name : sim_names[death.sim_id], death.pet ? "Pet" : "Sim", household_names[death.household_id], death.cause, death.happened,
-        yes_no(death.ghost?), Death::RESTING_PLACES[death.resting_place], *place(death.save_lot_id), death.note, death.former_life_state ]
+        yes_no(death.ghost?), Death::RESTING_PLACES[death.resting_place], *place(death.save_lot_id), death.note, death.former_life_state, sim_names[death.spouse_id] ]
     end
 
-    [ [ "Name", "Kind", "Last household", "Cause", "When", "Playable ghost", "Laid to rest", "World", "Lot", "Note", "Life state before" ], *rows ]
+    [ [ "Name", "Kind", "Last household", "Cause", "When", "Playable ghost", "Laid to rest", "World", "Lot", "Note", "Life state before", "Marriage ended with" ], *rows ]
   end
 
   def holiday_rows
