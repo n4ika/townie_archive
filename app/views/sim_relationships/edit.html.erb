@@ -1,5 +1,5 @@
 <% other = @relationship.other_than(@sim) %>
-<% types = RelationshipType.ordered.where(kind: @relationship.kind) %>
+<% types = RelationshipType.for_player(Current.user, keep: @relationship.type_for(@sim).id).ordered.where(kind: @relationship.kind) %>
 <%= render "shared/modal", title: "Change relationship", subtitle: "#{@sim.name} and #{other.name}" do %>
   <%= form_with url: sim_relationship_path(@sim, @relationship), method: :patch, class: "form", data: { controller: "relationship-picker",
         relationship_picker_address_value: family_sim_relationships_path(@sim, other_sim_id: other.id, relationship_id: @relationship.id) } do |form| %>

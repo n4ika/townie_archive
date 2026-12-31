@@ -1,6 +1,8 @@
 # A relationship label from the game, such as Parent or Best friend. Each one is how the other Sim is shown,
 # and "reverse" is the label the other Sim's page uses: a Parent on one page is a Child on the other.
 class RelationshipType < ApplicationRecord
+  include FromPack
+
   KINDS = %w[family friendship romance].freeze
 
   has_many :relationships, dependent: :restrict_with_error

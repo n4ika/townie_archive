@@ -54,7 +54,7 @@ module ModsHelper
     groups = {
       "Sims" => game_save.sims.by_name,
       "Households" => game_save.households.by_name,
-      "Lots" => ModAttachment.records(game_save, "lot").order(:name, :id).includes(lot: :world)
+      "Lots" => ModAttachment.records(game_save, "lot").where(id: game_save.shown_lots.select(:id)).order(:name, :id).includes(lot: :world)
     }
 
     grouped_options_for_select(

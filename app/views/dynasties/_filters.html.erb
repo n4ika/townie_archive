@@ -11,6 +11,6 @@
 
   <div class="field">
     <%= form.label :skill, "Skill" %>
-    <%= form.select :skill, options_for_select(Skill.order(:name).pluck(:name), filters[:skill]), include_blank: "All" %>
+    <%= form.select :skill, options_for_select(Skill.for_player(Current.user, keep: Skill.where(name: filters[:skill]).ids).order(:name).pluck(:name), filters[:skill]), include_blank: "All" %>
   </div>
 <% end %>

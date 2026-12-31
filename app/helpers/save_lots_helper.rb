@@ -7,7 +7,8 @@ module SaveLotsHelper
 
   # Apartments are left out, because the game doesn't let other lots become one
   def lot_type_options(selected)
-    groups = LotType.where.not(name: LotType::APARTMENT).or(LotType.where(id: selected)).order(:name).group_by(&:category)
+    types = LotType.for_player(Current.user, keep: selected)
+    groups = types.where.not(name: LotType::APARTMENT).or(types.where(id: selected)).order(:name).group_by(&:category)
                     .sort_by { |category, _| LOT_TYPE_CATEGORIES.index(category) || LOT_TYPE_CATEGORIES.size }
                     .map { |category, types| [ category, types.map { |type| [ type.name, type.id ] } ] }
 

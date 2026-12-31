@@ -5,7 +5,7 @@
       <div class="field">
         <%= form.label :q, "Search", class: "sr-only" %>
         <%= form.search_field :q, value: @search.words, autofocus: true, autocomplete: "off", maxlength: 100,
-              placeholder: "Sims, households, lots, clubs…", data: { search_target: "input", action: "search#type keydown.enter->search#enter" } %>
+              placeholder: "Sims, households, lots…", data: { search_target: "input", action: "search#type keydown.enter->search#enter" } %>
       </div>
     <% end %>
 

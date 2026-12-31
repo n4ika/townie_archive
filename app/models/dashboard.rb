@@ -33,7 +33,7 @@ class Dashboard
 
   def sims = game_save.sims.living
   def households = game_save.households
-  def save_lots = game_save.save_lots
+  def save_lots = game_save.shown_lots
 
   def sim_count = @sim_count ||= sims.count
   def household_count = @household_count ||= households.count

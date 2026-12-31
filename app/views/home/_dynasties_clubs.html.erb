@@ -4,53 +4,57 @@
 <% shown = dashboard.dynasties_by_ideal %>
 
 <section id="dynasties-clubs" class="section">
-  <header class="section-heading"><h2>Dynasties &amp; clubs</h2><span>the largest first</span></header>
+  <header class="section-heading"><h2><%= Current.user.shown_dashboard_sections["dynasties-clubs"] %></h2><span>the largest first</span></header>
 
-  <div class="chart-grid chart-grid-3">
-    <section class="card">
-      <div class="card-heading">
-        <h3>Dynasties</h3>
-        <%= link_to "View all", dynasties_path, class: "text-link", aria: { label: "View all dynasties" } %>
-      </div>
-      <% if dynasties.any? %>
-        <ul class="row-list striped">
-          <% dynasties.each do |dynasty| %>
-            <li>
-              <div>
-                <strong><%= link_to dynasty.name, dynasty %></strong>
-                <small><%= dynasty.heir ? "Heir: #{dynasty.heir.name}" : "No heir" %></small>
-              </div>
-              <span class="text-muted"><%= pluralize(dynasty.dynasty_memberships.size, "member") %></span>
-            </li>
-          <% end %>
-        </ul>
-      <% else %>
-        <p class="chart-empty">Add a dynasty to see it here.</p>
-      <% end %>
-    </section>
+  <div class="chart-grid <%= "chart-grid-3" if Current.user.clubs? && Current.user.dynasties? %>">
+    <% if Current.user.dynasties? %>
+      <section class="card">
+        <div class="card-heading">
+          <h3>Dynasties</h3>
+          <%= link_to "View all", dynasties_path, class: "text-link", aria: { label: "View all dynasties" } %>
+        </div>
+        <% if dynasties.any? %>
+          <ul class="row-list striped">
+            <% dynasties.each do |dynasty| %>
+              <li>
+                <div>
+                  <strong><%= link_to dynasty.name, dynasty %></strong>
+                  <small><%= dynasty.heir ? "Heir: #{dynasty.heir.name}" : "No heir" %></small>
+                </div>
+                <span class="text-muted"><%= pluralize(dynasty.dynasty_memberships.size, "member") %></span>
+              </li>
+            <% end %>
+          </ul>
+        <% else %>
+          <p class="chart-empty">Add a dynasty to see it here.</p>
+        <% end %>
+      </section>
 
-    <%= render "home/bar_list", title: "Dynasties by ideal",
-          note: shown.size < ideals.size ? "Top #{shown.size} of #{ideals.size} ideals" : "Each one can have up to #{Dynasty::MAX_CHOICES}",
-          rows: shown, color: "purple", empty: "Choose a dynasty's ideals to see them here.",
-          more: show_all_link(dashboard, "ideals") %>
+      <%= render "home/bar_list", title: "Dynasties by ideal",
+            note: shown.size < ideals.size ? "Top #{shown.size} of #{ideals.size} ideals" : "Each one can have up to #{Dynasty::MAX_CHOICES}",
+            rows: shown, color: "purple", empty: "Choose a dynasty's ideals to see them here.",
+            more: show_all_link(dashboard, "ideals") %>
+    <% end %>
 
-    <section class="card card-inverse">
-      <div class="card-heading">
-        <h3>Clubs</h3>
-        <%= link_to "View all", clubs_path, class: "text-link", aria: { label: "View all clubs" } %>
-      </div>
-      <% if clubs.any? %>
-        <ul class="row-list striped">
-          <% clubs.each do |club| %>
-            <li>
-              <div><strong><%= link_to club.name, club %></strong></div>
-              <span class="text-muted"><%= pluralize(club.club_memberships.size, "member") %></span>
-            </li>
-          <% end %>
-        </ul>
-      <% else %>
-        <p class="chart-empty">Add a club to see it here.</p>
-      <% end %>
-    </section>
+    <% if Current.user.clubs? %>
+      <section class="card card-inverse">
+        <div class="card-heading">
+          <h3>Clubs</h3>
+          <%= link_to "View all", clubs_path, class: "text-link", aria: { label: "View all clubs" } %>
+        </div>
+        <% if clubs.any? %>
+          <ul class="row-list striped">
+            <% clubs.each do |club| %>
+              <li>
+                <div><strong><%= link_to club.name, club %></strong></div>
+                <span class="text-muted"><%= pluralize(club.club_memberships.size, "member") %></span>
+              </li>
+            <% end %>
+          </ul>
+        <% else %>
+          <p class="chart-empty">Add a club to see it here.</p>
+        <% end %>
+      </section>
+    <% end %>
   </div>
 </section>

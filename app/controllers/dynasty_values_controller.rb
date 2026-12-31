@@ -22,7 +22,7 @@ class DynastyValuesController < ApplicationController
     @choices =
       case @kind
       when "ideals" then Dynasty::IDEALS
-      when "skills" then Skill.order(:name).pluck(:name)
+      when "skills" then Skill.for_player(Current.user, keep: Skill.where(name: @dynasty.skills).ids).order(:name).pluck(:name)
       else raise ActiveRecord::RecordNotFound
       end
   end

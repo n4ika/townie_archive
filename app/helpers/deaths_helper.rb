@@ -35,7 +35,8 @@ module DeathsHelper
 
   # In the menu, "other" is last
   def cause_options(death)
-    causes = death.pet ? Death.causes.where(name: "Death by Old Age") : Death.causes
+    causes = Death.causes.for_player(Current.user, keep: death.cause_choice.to_i)
+    causes = causes.where(name: "Death by Old Age") if death.pet
     options = causes.map { |trait| [ Death.in_words(trait.name), trait.id.to_s ] }
     options_for_select(options + [ [ "Something else", Death::OTHER ] ], death.cause_choice)
   end
@@ -57,7 +58,7 @@ module DeathsHelper
     grouped_options_for_select(groups, death.save_lot_id)
   end
 
-  def resting_lots(death) = @resting_lots ||= death.game_save.save_lots.includes(:lot_type, lot: :world).order(:name, :id).to_a
+  def resting_lots(death) = @resting_lots ||= death.game_save.shown_lots.includes(:lot_type, lot: :world).order(:name, :id).to_a
 
   # "a widow", going by their pronouns
   def widowed(sim)

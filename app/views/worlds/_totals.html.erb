@@ -1,4 +1,4 @@
-<% lots = game_save.save_lots %>
+<% lots = game_save.shown_lots %>
 <% buildable = lots.joins(:lot).where(lots: { editable: true }).count %>
 <% homes = lots.where(lot_type: LotType.where(residential: true)).count %>
 <% occupied = game_save.households.on_a_lot.distinct.count(:save_lot_id) %>

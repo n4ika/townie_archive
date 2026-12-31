@@ -1,6 +1,6 @@
 <%# Step 2 of Add relationship: the kind, then the label. Kinds the pair already has, or that their ages don't allow, are locked. %>
 <% other = @relationship.other_sim %>
-<% types = RelationshipType.ordered.group_by(&:kind) %>
+<% types = RelationshipType.for_player(Current.user).ordered.group_by(&:kind) %>
 <% taken = Relationship.between(@sim, other).includes(:relationship_type).map(&:kind) %>
 <% fitting = ->(kind) { types.fetch(kind, []).any? { |type| type.allowed_between?(@sim, other) } } %>
 <% open = @relationship.relationship_type&.kind || RelationshipType::KINDS.find { |kind| taken.exclude?(kind) && fitting.(kind) } %>

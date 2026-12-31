@@ -9,16 +9,21 @@
 <section id="totals" class="section">
   <h2 class="sr-only">Totals</h2>
 
-  <dl class="scraps scraps-6">
+  <%# Six, or fewer without clubs or dynasties. Four fit without a class of their own. %>
+  <dl class="scraps scraps-<%= 4 + [ Current.user.clubs?, Current.user.dynasties? ].count(true) %>">
     <%= scrap "Sims", dashboard.sim_count, paper: "pink", path: sims_path,
           note: dashboard.sim_count.zero? ? empty : (homeless.zero? ? "all in a household" : "#{homeless} without a household") %>
     <%= scrap "Households", dashboard.household_count, paper: "yellow", path: households_path,
           note: dashboard.household_count.zero? ? empty : "#{housed} on a lot, #{dashboard.household_count - housed} without" %>
     <%= scrap "Lots", dashboard.lot_count, paper: "sky", path: worlds_path, note: "#{dashboard.occupied_count} occupied" %>
-    <%= scrap "Clubs", club_count, paper: "mint", path: clubs_path,
-          note: club_count.zero? ? empty : "#{pluralize(dashboard.sims_in_clubs, "Sim")} in a club" %>
-    <%= scrap "Dynasties", dynasty_count, paper: "light-pink", path: dynasties_path,
-          note: dynasty_count.zero? ? empty : "generation #{dynasties.maximum(:generation)} is the highest" %>
+    <% if Current.user.clubs? %>
+      <%= scrap "Clubs", club_count, paper: "mint", path: clubs_path,
+            note: club_count.zero? ? empty : "#{pluralize(dashboard.sims_in_clubs, "Sim")} in a club" %>
+    <% end %>
+    <% if Current.user.dynasties? %>
+      <%= scrap "Dynasties", dynasty_count, paper: "light-pink", path: dynasties_path,
+            note: dynasty_count.zero? ? empty : "generation #{dynasties.maximum(:generation)} is the highest" %>
+    <% end %>
     <%= scrap "Funds", short_simoleons(households.sum(:funds)), paper: "lilac", note: "across all households" %>
   </dl>
 </section>

@@ -3,7 +3,7 @@
 <%= render layout: "shared/find_card", locals: { title: "Find a household", search: "Search households", path: households_path, frame: "household-list", filters: filters, columns: by_status ? 3 : 5 } do |form| %>
   <div class="field">
     <%= form.label :world, "World" %>
-    <%= form.select :world, options_for_select(World.order(:name).pluck(:name, :id), filters[:world].to_i), include_blank: "All" %>
+    <%= form.select :world, options_for_select(Current.user.shown_worlds.order(:name).pluck(:name, :id), filters[:world].to_i), include_blank: "All" %>
   </div>
 
   <div class="field">

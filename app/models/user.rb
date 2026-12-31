@@ -3,6 +3,7 @@ class User < ApplicationRecord
   include EmailConfirmation
   include SiteLook
   include ShownParts
+  include PackChoices
   has_secure_password
 
   has_many :sessions, dependent: :destroy

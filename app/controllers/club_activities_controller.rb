@@ -2,7 +2,7 @@ class ClubActivitiesController < ApplicationController
   include ClubPopups
 
   def edit
-    @activities_by_category = Activity.order(:category, :name).group_by(&:category)
+    @activities_by_category = Activity.for_player(Current.user, keep: @club.activity_ids).order(:category, :name).group_by(&:category)
   end
 
   def update

@@ -21,12 +21,12 @@ class Search
     @groups ||= [
       group(:sims, @game_save.sims.matching(q: words).with_photos.includes(:household), "CONCAT_WS(' ', sims.first_name, sims.last_name)"),
       group(:households, @game_save.households.matching(q: words).includes(:sims, :pets, save_lot: { lot: :world }), "households.name"),
-      group(:lots, named(@game_save.save_lots).includes(:lot_type, lot: :world), "save_lots.name"),
-      group(:clubs, @game_save.clubs.matching(q: words).includes(:club_memberships), "clubs.name"),
-      group(:dynasties, @game_save.dynasties.matching(q: words).includes(:dynasty_memberships), "dynasties.name"),
+      group(:lots, named(@game_save.shown_lots).includes(:lot_type, lot: :world), "save_lots.name"),
+      group(:clubs, (@game_save.user.clubs? ? @game_save.clubs.matching(q: words).includes(:club_memberships) : Club.none), "clubs.name"),
+      group(:dynasties, (@game_save.user.dynasties? ? @game_save.dynasties.matching(q: words).includes(:dynasty_memberships) : Dynasty.none), "dynasties.name"),
       group(:small_businesses, named(@game_save.small_businesses).includes(:owner), "small_businesses.name"),
       group(:mods, @game_save.user.mods.matching({ q: words }, @game_save), "mods.name"),
-      group(:worlds, named(World.all), "worlds.name")
+      group(:worlds, named(@game_save.user.shown_worlds(@game_save)), "worlds.name")
     ].reject { |group| group.records.empty? }
   end
 

@@ -29,29 +29,35 @@
     <%= form.select :activity, options_for_select([ [ "In an activity", "any" ], [ "No activity", "none" ] ], activity) + activity_options(activity), include_blank: "All" %>
   </div>
 
-  <div class="field">
-    <%= form.label :university, "University" %>
-    <%= form.select :university, grouped_options_for_select({ "Status" => university_status_options, "School" => university_options }, filters[:university]), include_blank: "All" %>
-  </div>
+  <% if filters[:university].present? || Current.user.pack_on?(PackChoices::UNIVERSITY_PACK) %>
+    <div class="field">
+      <%= form.label :university, "University" %>
+      <%= form.select :university, grouped_options_for_select({ "Status" => university_status_options, "School" => university_options }, filters[:university]), include_blank: "All" %>
+    </div>
+  <% end %>
 
   <div class="field">
     <%= form.label :household, "Household" %>
     <%= form.select :household, options_for_select([ [ "In a household", "any" ], [ "No household", "none" ] ], filters[:household]), include_blank: "Any" %>
   </div>
 
-  <div class="field">
-    <%= form.label :dynasty, "Dynasty" %>
-    <%= form.select :dynasty,
-          options_for_select([ [ "In a dynasty", "any" ], [ "No dynasty", "none" ] ], dynasty) +
-          options_for_select(Current.user.open_save.dynasties.sorted("name").pluck(:name, :id), dynasty),
-          include_blank: "Any" %>
-  </div>
+  <% if Current.user.dynasties? %>
+    <div class="field">
+      <%= form.label :dynasty, "Dynasty" %>
+      <%= form.select :dynasty,
+            options_for_select([ [ "In a dynasty", "any" ], [ "No dynasty", "none" ] ], dynasty) +
+            options_for_select(Current.user.open_save.dynasties.sorted("name").pluck(:name, :id), dynasty),
+            include_blank: "Any" %>
+    </div>
+  <% end %>
 
-  <div class="field">
-    <%= form.label :club, "Clubs" %>
-    <%= form.select :club,
-          options_for_select([ [ "In a club", "any" ], [ "No clubs", "none" ] ], club) +
-          options_for_select(Current.user.open_save.clubs.sorted("name").pluck(:name, :id), club),
-          include_blank: "Any" %>
-  </div>
+  <% if Current.user.clubs? %>
+    <div class="field">
+      <%= form.label :club, "Clubs" %>
+      <%= form.select :club,
+            options_for_select([ [ "In a club", "any" ], [ "No clubs", "none" ] ], club) +
+            options_for_select(Current.user.open_save.clubs.sorted("name").pluck(:name, :id), club),
+            include_blank: "Any" %>
+    </div>
+  <% end %>
 <% end %>

@@ -26,8 +26,8 @@ module TodosHelper
     {
       "Households" => game_save.households.by_name.map { |household| [ household.name, household ] },
       "Sims" => game_save.sims.by_name.includes(:household).map { |sim| [ with_place(sim.name, sim.household&.name), sim ] },
-      "Worlds" => World.order(:name).map { |world| [ world.name, world ] },
-      "Lots" => game_save.save_lots.includes(lot: :world).order(:name, :id).map { |save_lot| [ with_place(save_lot.name, save_lot.world.name), save_lot ] }
+      "Worlds" => Current.user.shown_worlds(game_save).order(:name).map { |world| [ world.name, world ] },
+      "Lots" => game_save.shown_lots.includes(lot: :world).order(:name, :id).map { |save_lot| [ with_place(save_lot.name, save_lot.world.name), save_lot ] }
     }.reject { |_, rows| rows.empty? }.transform_values { |rows| rows.map { |name, record| [ name, Todo.key_for(record) ] } }.to_a
   end
 
@@ -42,7 +42,8 @@ module TodosHelper
       dynasties: [ "dynasty doesn't have a head", "dynasties don't have a head", dynasties_path ]
     }
 
-    dashboard.to_sort_out.filter_map do |kind, count|
+    off = [ (:clubs unless Current.user.clubs?), (:dynasties unless Current.user.dynasties?) ]
+    dashboard.to_sort_out.except(*off).filter_map do |kind, count|
       one, many, path = labels[kind]
       warning = warning_params("to_sort_out_#{kind}", dashboard.game_save, count)
       [ "#{count} #{count == 1 ? one : many}", path, warning ] if count.positive? && !warning_dismissed?(warning)

@@ -31,7 +31,7 @@
           <th scope="col">Age</th>
           <th scope="col">Life state</th>
           <th scope="col">Household</th>
-          <th scope="col">Dynasty and clubs</th>
+          <% if Current.user.clubs? || Current.user.dynasties? %><th scope="col"><%= [ ("Dynasty" if Current.user.dynasties?), ("clubs" if Current.user.clubs?) ].compact.join(" and ").upcase_first %></th><% end %>
           <th scope="col">Relationship and career</th>
         </tr>
       </thead>

@@ -32,7 +32,7 @@ module ClubsHelper
   def requirement_rows(club, kind)
     taken = club.requirements.select { |requirement| requirement.kind == kind }.map(&:value)
 
-    (ClubRequirement.values_for(kind) - taken).map do |value|
+    (ClubRequirement.values_for(kind, player: Current.user) - taken).map do |value|
       [ "#{kind}:#{value}", kind == "wealth" ? "#{value} (#{WEALTH_NOTES[value]})" : value ]
     end
   end
@@ -40,8 +40,8 @@ module ClubsHelper
   # "Any café", with the menu's first group for lot types and one for each world after it
   def hangout_choices(club)
     homes = club.member_homes
-    types = LotType.where(residential: false).order(:name).map { |type| [ any_lot(type), "type-#{type.id}" ] }
-    lots = club.game_save.save_lots.includes(:lot_type, lot: :world)
+    types = LotType.for_player(Current.user, keep: club.hangout_lot_type_id).where(residential: false).order(:name).map { |type| [ any_lot(type), "type-#{type.id}" ] }
+    lots = club.game_save.shown_lots.includes(:lot_type, lot: :world)
                .select { |save_lot| save_lot.lot_type&.residential? == false || homes.key?(save_lot.id) }
                .sort_by(&:name).group_by { |save_lot| save_lot.world.name }
     worlds = lots.sort.map do |world, save_lots|

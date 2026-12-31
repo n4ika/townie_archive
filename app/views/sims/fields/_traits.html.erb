@@ -27,7 +27,7 @@
                data-action="trait-picker#filter keydown.enter->trait-picker#filter:prevent">
       </div>
 
-      <% trait_groups(scope).each do |group, traits| %>
+      <% trait_groups(scope, keep: chosen).each do |group, traits| %>
         <div class="trait-group" data-trait-picker-target="group">
           <h3><%= group %></h3>
           <div class="choice-chips trait-chips">

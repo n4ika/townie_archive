@@ -1,4 +1,6 @@
 class LotType < ApplicationRecord
+  include FromPack
+
   RENTAL = "Residential Rental"
   APARTMENT = "Apartment"
   BUSINESSES = [ "Restaurant", "Retail", "Vet Clinic" ].freeze

@@ -1,0 +1,64 @@
+<%= render "shared/modal", title: "Packs and worlds", subtitle: "For your whole account. Everything marked with an X is on." do %>
+  <%= form_with url: packs_path, method: :patch, class: "form form-wide packs-form", data: { controller: "packs", action: "change->packs#update" } do |form| %>
+    <%# Empty values, so everything can be unchecked %>
+    <%= hidden_field_tag "packs[]", "", id: nil %>
+    <%= hidden_field_tag "worlds[]", "", id: nil %>
+
+    <%# Only changes which list shows. It isn't sent. %>
+    <fieldset class="segments packs-tabs">
+      <legend class="sr-only">Show</legend>
+      <label><input type="radio" data-packs-target="tab" value="packs" checked> <span>Packs</span></label>
+      <label><input type="radio" data-packs-target="tab" value="worlds"> <span>Worlds</span></label>
+    </fieldset>
+
+    <div data-packs-target="panel" data-panel="packs" class="packs-panel">
+      <p class="text-muted text-small">Uncheck the packs you don't play with. Their worlds, careers, traits, skills and lot types leave your lists and menus. Anything you've already used stays. Clubs and Dynasties hide with their packs, and come back with everything in them.</p>
+      <% PackChoices::PACKS.each do |group, packs| %>
+        <fieldset class="pack-group" data-packs-target="group">
+          <legend class="sr-only"><%= group %></legend>
+          <div class="pack-heading">
+            <strong><%= group %></strong>
+            <span class="text-muted" data-count><%= (packs - Current.user.packs_off).size %> of <%= packs.size %></span>
+            <button type="button" class="text-link" data-action="packs#toggle">Uncheck all</button>
+          </div>
+          <div class="pack-choices">
+            <% packs.each do |pack| %>
+              <div class="checkbox">
+                <%= check_box_tag "packs[]", pack, Current.user.pack_on?(pack), id: "pack-#{pack.parameterize}", data: { packs_target: "pack" } %>
+                <%= label_tag "pack-#{pack.parameterize}" do %><%= pack %><% if (page = PackChoices::PACK_PAGES[pack]) %><small>Also hides <%= page %></small><% end %><% end %>
+              </div>
+            <% end %>
+          </div>
+        </fieldset>
+      <% end %>
+      <p class="dialog-hint">Only packs that add something to Townie Archive are listed.</p>
+    </div>
+
+    <div data-packs-target="panel" data-panel="worlds" class="packs-panel" hidden>
+      <p class="text-muted text-small">Hide a world you own but don't use. Its lots stop counting in your totals.</p>
+      <% WorldsHelper::PACK_GROUPS.each do |type, group| %>
+        <% next unless @worlds[type] %>
+        <fieldset class="pack-group" data-packs-target="group">
+          <legend class="sr-only"><%= group %></legend>
+          <div class="pack-heading">
+            <strong><%= group %></strong>
+            <span class="text-muted" data-count></span>
+          </div>
+          <div class="pack-choices">
+            <% @worlds[type].each do |world| %>
+              <div class="checkbox" data-packs-target="world" data-pack="<%= world.pack %>" data-used="<%= @used.include?(world.id) %>">
+                <%= check_box_tag "worlds[]", world.id, Current.user.hidden_world_ids.exclude?(world.id), id: "world-#{world.id}" %>
+                <%= label_tag "world-#{world.id}" do %><%= world.name %><small data-note hidden></small><% end %>
+              </div>
+            <% end %>
+          </div>
+        </fieldset>
+      <% end %>
+    </div>
+
+    <div class="dialog-actions">
+      <button type="button" class="button button-secondary" data-action="dialog#close">Cancel</button>
+      <%= form.submit "Save changes", class: "button button-primary" %>
+    </div>
+  <% end %>
+<% end %>

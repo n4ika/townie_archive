@@ -26,6 +26,11 @@ class GameSave < ApplicationRecord
   normalizes :name, with: ->(name) { name.squish }
   validates :name, presence: true, length: { maximum: 100 }
 
+  # Without the lots in worlds the player has turned off
+  def shown_lots
+    user.all_worlds? ? save_lots : save_lots.where(lot_id: Lot.where(world_id: user.shown_worlds(self).select(:id)).select(:id))
+  end
+
   def lots_in(world)
     save_lots.includes(:lot_type, lot: :neighbourhood)
              .where(lots: { world_id: world.id })

@@ -6,7 +6,7 @@
   <%= page_title "Worlds & Lots" %>
   <p class="text-muted">
     Browse the <%= worlds.count { |world| !world.destination? } %> residential and
-    <%= pluralize(worlds.count(&:destination?), "vacation world") %> in The Sims 4.
+    <%= pluralize(worlds.count(&:destination?), "vacation world") %> <%= @hidden_count.zero? ? "in The Sims 4" : "you play with" %>.
   </p>
 </header>
 
@@ -85,4 +85,11 @@
       <% end %>
     </div>
   </section>
+<% end %>
+
+<% if @hidden_count.positive? %>
+  <p class="text-muted text-small">
+    <%= pluralize(@hidden_count, "world") %> <%= @hidden_count == 1 ? "is" : "are" %> hidden.
+    <%= link_to "Choose packs and worlds", edit_packs_path, class: "text-link", data: { turbo_frame: "modal" } %>
+  </p>
 <% end %>

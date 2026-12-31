@@ -3,7 +3,7 @@
 module AccountSetup
   extend ActiveSupport::Concern
 
-  SETUP_STEPS = %w[theme shown_parts].freeze
+  SETUP_STEPS = %w[theme packs shown_parts].freeze
 
   included do
     before_create -> { self.setup_left = SETUP_STEPS }

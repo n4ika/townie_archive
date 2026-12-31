@@ -2,7 +2,7 @@ module HouseholdsHelper
   # Free lots and units, grouped by world for the Lot menu. "except" leaves out one lot.
   def home_choices(household, except: nil)
     place = { lot: %i[world neighbourhood] }
-    lots = household.game_save.save_lots.open_to(household).where.not(id: except).includes(place)
+    lots = household.game_save.shown_lots.open_to(household).where.not(id: except).includes(place)
     units = Unit.open_to(household).where.not(save_lot_id: except).includes(save_lot: place)
 
     homes = lots.map { |save_lot| [ save_lot, nil ] } + units.map { |unit| [ unit.save_lot, unit ] }
@@ -51,8 +51,8 @@ module HouseholdsHelper
 
   def household_status_options = Household.statuses.keys.map { |status| [ status.humanize, status ] }
 
-  def species_options
-    Pet.species.keys.map { |species| [ species.humanize, species ] }
+  def species_options(selected = nil)
+    Current.user.species_in(Pet.species.keys, keep: selected).map { |species| [ species.humanize, species ] }
   end
 
   private

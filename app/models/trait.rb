@@ -1,6 +1,8 @@
 # A trait from the game. Personality, toddler and infant traits are the ones picked in Create a Sim (CAS),
 # which the game limits by age. Reward and bonus traits are earned, or come with an aspiration, and have no limit.
 class Trait < ApplicationRecord
+  include FromPack
+
   KINDS = { "personality" => "Personality", "toddler" => "Toddler", "infant" => "Infant", "reward" => "Reward", "bonus" => "Bonus" }.freeze
   CAS_KINDS = %w[personality toddler infant].freeze
 

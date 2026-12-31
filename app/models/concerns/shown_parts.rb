@@ -31,5 +31,12 @@ module ShownParts
     update!(hidden_parts: hidden_parts | [ part ]) if ALL.include?(part)
   end
 
-  def shown_dashboard_sections = DASHBOARD.select { |id, _| shows?(id) }
+  # The one for dynasties and clubs goes by the player's packs too
+  def shown_dashboard_sections
+    sections = DASHBOARD.select { |id, _| shows?(id) }
+    return sections unless sections.key?("dynasties-clubs")
+    return sections.except("dynasties-clubs") unless clubs? || dynasties?
+
+    sections.merge("dynasties-clubs" => [ ("Dynasties" if dynasties?), ("clubs" if clubs?) ].compact.join(" & ").upcase_first)
+  end
 end

@@ -151,6 +151,7 @@ Rails.application.routes.draw do
   resource :theme, only: :update                              # light or dark, kept on this device
   resource :account_setup, only: :destroy                     # skips the "Make it yours" card
   resource :look, only: %i[edit update], controller: "looks" # colors, background and title letters, kept with the account
+  resource :packs, only: %i[edit update], controller: "packs"  # what this player plays with
   resource :shown_parts, only: %i[edit update destroy]         # the details and dashboard sections this player sees
 
   get "stats", to: "stats#show"

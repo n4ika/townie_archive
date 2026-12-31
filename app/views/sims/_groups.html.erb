@@ -3,7 +3,9 @@
 <% membership = sim.dynasty_membership %>
 <% businesses = sim.small_businesses.by_name.includes(save_lot: { lot: :world }) %>
 
-<div class="card-row card-row-even">
+<% if Current.user.clubs? || Current.user.dynasties? %>
+<div class="<%= "card-row card-row-even" if Current.user.clubs? && Current.user.dynasties? %>">
+  <% if Current.user.clubs? %>
   <section class="card">
     <div class="card-heading">
       <h2>Clubs</h2>
@@ -35,7 +37,9 @@
       </div>
     <% end %>
   </section>
+  <% end %>
 
+  <% if Current.user.dynasties? %>
   <section class="card card-second">
     <div class="card-heading">
       <h2>Dynasty</h2>
@@ -61,9 +65,11 @@
       </div>
     <% end %>
   </section>
+  <% end %>
 </div>
+<% end %>
 
-<div class="<%= "card-row card-row-even" if sim.grown_up? %>">
+<div class="<%= "card-row card-row-even" if show_university?(sim) %>">
   <section class="card card-second">
     <div class="card-heading">
       <h2>Small businesses</h2>
@@ -98,7 +104,7 @@
     <% end %>
   </section>
 
-  <% if sim.grown_up? %>
+  <% if show_university?(sim) %>
     <section class="card">
       <div class="card-heading">
         <h2>University</h2>

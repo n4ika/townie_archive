@@ -21,7 +21,8 @@
       <summary>Traits (optional)</summary>
       <%= render "sims/fields/traits", form: form, sim: sim %>
     </details>
-    <%= render "sims/fields/university", form: form, sim: sim %>
+    <%# Hidden, not left out, because choosing an age looks for it %>
+    <div <%= "hidden" unless Current.user.pack_on?(PackChoices::UNIVERSITY_PACK) %>><%= render "sims/fields/university", form: form, sim: sim %></div>
     <%= render "sims/fields/household", form: form, sim: sim %>
     <%= render "shared/creator_field", form: form, hint: "Who made them, such as a Gallery ID" %>
     <%= render "sims/fields/notes", form: form, sim: sim %>

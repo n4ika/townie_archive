@@ -1,5 +1,7 @@
 # A skill from the game. Toddlers and children have their own skills; teens and older share the rest.
 class Skill < ApplicationRecord
+  include FromPack
+
   has_many :sim_skills, dependent: :restrict_with_error
 
   validates :name, :pack, presence: true

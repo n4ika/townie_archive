@@ -54,15 +54,16 @@ module SimsHelper
   end
 
   def life_state_options(selected, filter: false)
-    occults = filter ? [ [ "Any occult", "occult" ], *Sim::OCCULTS ] : Sim::OCCULTS
+    occults = Current.user.life_states_in(Sim::OCCULTS, keep: selected)
+    occults = [ [ "Any occult", "occult" ], *occults ] if filter
 
     options_for_select([ "Sim" ], selected) +
-      grouped_options_for_select({ "Occults" => occults, "Other" => Sim::OTHER_LIFE_STATES }, selected)
+      grouped_options_for_select({ "Occults" => occults, "Other" => Current.user.life_states_in(Sim::OTHER_LIFE_STATES, keep: selected) }, selected)
   end
 
   # Each option says which ages can take it, so the form can offer only what fits the Sim's age
   def career_options(selected)
-    careers = Career.jobs.order(:position).group_by(&:kind)
+    careers = Career.for_player(Current.user, keep: selected.to_i).jobs.order(:position).group_by(&:kind)
     groups = Career::JOB_KINDS.filter_map { |kind| [ kind, careers[kind].map { |career| career_option(career) } ] if careers[kind] }
 
     grouped_options_for_select(groups, selected)
@@ -73,15 +74,18 @@ module SimsHelper
   def activity_options(selected, kind = nil)
     unless kind
       groups = { "After-school activity" => "After-school (children and teens)", "University activity" => "University" }
-      activities = Career.activities.order(:position).group_by(&:kind)
+      activities = Career.for_player(Current.user, keep: selected.to_i).activities.order(:position).group_by(&:kind)
       return grouped_options_for_select(groups.filter_map { |name, label| [ label, activities[name].map { |activity| career_option(activity) } ] if activities[name] }, selected)
     end
 
-    activities = Career.where(kind: kind).order(:position)
-    activities = activities.or(Career.where(id: selected)) if selected
+    activities = Career.for_player(Current.user).where(kind: kind).order(:position)
+    activities = Career.where(id: activities.ids).or(Career.where(id: selected)).order(:position) if selected
 
     options_for_select(activities.map { |activity| career_option(activity) }, selected)
   end
+
+  # Without Discover University, only for a Sim who already has something there
+  def show_university?(sim) = sim.grown_up? && (sim.studying? || Current.user.pack_on?(PackChoices::UNIVERSITY_PACK))
 
   def university_status_options = Sim.university_statuses.keys.map { |status| [ status.humanize, status ] }
   def university_options = Sim::UNIVERSITIES.invert.to_a
@@ -109,7 +113,7 @@ module SimsHelper
 
   # Grouped by category, with the ones for children and teens on their own at the end
   def aspiration_options(selected)
-    everyone, younger = Aspiration.order(:name).partition { |aspiration| aspiration.age == "Teen and older" }
+    everyone, younger = Aspiration.for_player(Current.user, keep: selected).order(:name).partition { |aspiration| aspiration.age == "Teen and older" }
     groups = everyone.group_by(&:category).sort + younger.group_by(&:age).sort
 
     grouped_options_for_select(
@@ -121,8 +125,8 @@ module SimsHelper
   CAS_GROUP_ORDER = %w[Emotional Hobby Lifestyle Social].freeze
 
   # Traits for the picker, by heading: { "Emotional" => [traits], ... }
-  def trait_groups(scope)
-    groups = scope.order(:name).group_by(&:group)
+  def trait_groups(scope, keep: nil)
+    groups = scope.for_player(Current.user, keep: keep).order(:name).group_by(&:group)
     groups.sort_by { |name, _| [ CAS_GROUP_ORDER.index(name) || CAS_GROUP_ORDER.size, name ] }.to_h
   end
 

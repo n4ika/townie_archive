@@ -9,13 +9,17 @@
     <%= image_tag "nav/households.png", alt: "", width: 28, height: 28 %>
     <span class="menu-text"><strong>Add a household</strong><small>Group Sims and pets</small></span>
   <% end %>
-  <%= link_to new_club_path, class: "menu-item", data: { turbo_frame: "modal" } do %>
-    <%= image_tag "nav/clubs.png", alt: "", width: 28, height: 28 %>
-    <span class="menu-text"><strong>Add a club</strong><small>Name, leader and members</small></span>
+  <% if Current.user.clubs? %>
+    <%= link_to new_club_path, class: "menu-item", data: { turbo_frame: "modal" } do %>
+      <%= image_tag "nav/clubs.png", alt: "", width: 28, height: 28 %>
+      <span class="menu-text"><strong>Add a club</strong><small>Name, leader and members</small></span>
+    <% end %>
   <% end %>
-  <%= link_to new_dynasty_path, class: "menu-item", data: { turbo_frame: "modal" } do %>
-    <%= image_tag "nav/dynasties.png", alt: "", width: 28, height: 28 %>
-    <span class="menu-text"><strong>Add a dynasty</strong><small>Head, heir and members</small></span>
+  <% if Current.user.dynasties? %>
+    <%= link_to new_dynasty_path, class: "menu-item", data: { turbo_frame: "modal" } do %>
+      <%= image_tag "nav/dynasties.png", alt: "", width: 28, height: 28 %>
+      <span class="menu-text"><strong>Add a dynasty</strong><small>Head, heir and members</small></span>
+    <% end %>
   <% end %>
   <% if Current.user.shows?("todo-menu") %>
     <%= link_to new_todo_path, class: "menu-item", data: { turbo_frame: "modal" } do %>

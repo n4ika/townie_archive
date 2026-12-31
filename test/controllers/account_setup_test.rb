@@ -4,15 +4,16 @@ class AccountSetupTest < ActionDispatch::IntegrationTest
   test "a new account gets the card, and saving each pop-up finishes its step" do
     sign_up
     get root_url
-    assert_select ".account-setup .steps-done", "0 of 2 done"
-    assert_select ".account-setup a[data-turbo-frame=modal]", 2
+    assert_select ".account-setup .steps-done", "0 of 3 done"
+    assert_select ".account-setup a[data-turbo-frame=modal]", 3
 
     # Keeping the standard theme counts too
     patch look_url, params: { look: { look_colors: "standard", look_background: "dots", look_letters: "highlighter" } }
     get root_url
-    assert_select ".account-setup .steps-done", "1 of 2 done"
+    assert_select ".account-setup .steps-done", "1 of 3 done"
     assert_select ".account-setup a[href='#{edit_look_path}']", 0
 
+    patch packs_url, params: { packs: PackChoices::ALL_PACKS, worlds: World.ids }
     patch shown_parts_url, params: { shown: [ "", *ShownParts::ALL ] }
     get root_url
     assert_select ".account-setup", 0

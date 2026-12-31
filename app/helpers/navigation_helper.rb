@@ -8,8 +8,8 @@ module NavigationHelper
       [ "Worlds & Lots", "worlds", worlds_path ],
       [ "Households", "households", households_path ],
       [ "Sims", "sims", sims_path ],
-      [ "Clubs", "clubs", clubs_path ],
-      [ "Dynasties", "dynasties", dynasties_path ],
+      ([ "Clubs", "clubs", clubs_path ] if Current.user.clubs?),
+      ([ "Dynasties", "dynasties", dynasties_path ] if Current.user.dynasties?),
       [ "Mods & CC", "mods", mods_path ]
     ].compact
   end

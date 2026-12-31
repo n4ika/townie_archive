@@ -16,7 +16,7 @@ module SmallBusinessesHelper
 
   # Free venues, grouped by world
   def venue_options(business)
-    venues = business.game_save.save_lots.free_venues_for(business).includes(lot: %i[world neighbourhood])
+    venues = business.game_save.shown_lots.free_venues_for(business).includes(lot: %i[world neighbourhood])
                      .sort_by { |save_lot| [ save_lot.world.name, save_lot.name ] }
                      .group_by { |save_lot| save_lot.world.name }
 

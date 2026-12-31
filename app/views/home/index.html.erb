@@ -15,7 +15,7 @@
     <%# Opens the search pop-up with what you typed. Tablets and phones have Search and Add entry at the top instead. %>
     <%= form_with url: search_path, method: :get, class: "dashboard-search", data: { turbo_frame: "modal" } do |form| %>
       <%= form.label :q, "Search this save", class: "sr-only", for: "dashboard-search" %>
-      <%= form.search_field :q, id: "dashboard-search", autocomplete: "off", maxlength: 100, placeholder: "Search Sims, lots, clubs…" %>
+      <%= form.search_field :q, id: "dashboard-search", autocomplete: "off", maxlength: 100, placeholder: "Search Sims, households, lots…" %>
       <%= form.button "Search", type: "submit", name: nil, class: "button button-secondary" %>
       <button type="button" class="button button-primary" popovertarget="add-menu">Add entry</button>
     <% end %>

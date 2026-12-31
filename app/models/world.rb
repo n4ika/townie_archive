@@ -1,4 +1,6 @@
 class World < ApplicationRecord
+  include FromPack
+
   has_many :neighbourhoods, -> { order(:position) }
   has_many :lots
 

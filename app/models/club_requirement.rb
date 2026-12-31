@@ -28,15 +28,18 @@ class ClubRequirement < ApplicationRecord
   validates :level, inclusion: { in: SKILL_LEVELS, message: "must be from 2 to 10" }, if: -> { kind == "skill" }
   validates :value, uniqueness: { scope: %i[club_id kind], message: "is already required" }
 
-  def self.values_for(kind)
+  # Everything in the game, or only what a player's packs have
+  def self.values_for(kind, player: nil)
+    from = ->(model) { player ? model.for_player(player) : model.all }
+
     case kind
     when "age" then AGES.keys
-    when "career" then [ ANY_CAREER, *Career.jobs.order(:name).pluck(:name) ]
+    when "career" then [ ANY_CAREER, *from[Career].jobs.order(:name).pluck(:name) ]
     when "relationship" then RELATIONSHIPS
     when "wealth" then WEALTH.keys
-    when "life_state" then LIFE_STATES
-    when "trait" then Trait.where(club_requirement: true).order(:name).pluck(:name)
-    when "skill" then Skill.where(club_requirement: true).order(:name).pluck(:name)
+    when "life_state" then player ? player.life_states_in(LIFE_STATES) : LIFE_STATES
+    when "trait" then from[Trait].where(club_requirement: true).order(:name).pluck(:name)
+    when "skill" then from[Skill].where(club_requirement: true).order(:name).pluck(:name)
     when "celebrity" then CELEBRITY_LEVELS
     else []
     end

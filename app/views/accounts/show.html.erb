@@ -60,6 +60,14 @@
         <%= link_to "Choose what shows", edit_shown_parts_path, class: "text-link", data: { turbo_frame: "modal" } %>
       </div>
 
+      <div class="setting-row">
+        <div>
+          <strong>Packs and worlds</strong>
+          <small><%= @user.packs_summary %></small>
+        </div>
+        <%= link_to "Choose packs", edit_packs_path, class: "text-link", data: { turbo_frame: "modal" } %>
+      </div>
+
       <%= form_with url: theme_path, method: :patch, class: "pref-section",
             data: { controller: "theme autosubmit", action: "change->autosubmit#submit submit->theme#apply" } do %>
         <fieldset class="segments" aria-describedby="theme-hint">

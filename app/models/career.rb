@@ -1,5 +1,7 @@
 # A job, or an after-school or university activity. Both come from db/seeds/careers.yml.
 class Career < ApplicationRecord
+  include FromPack
+
   SELF_EMPLOYED = "Self-Employed"
   JOB_KINDS = [ "Full-time", "Active", "Part-time", "Freelance" ].freeze
   ACTIVITY_KINDS = [ "After-school activity", "University activity" ].freeze
