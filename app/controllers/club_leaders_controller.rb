@@ -4,7 +4,7 @@ class ClubLeadersController < ApplicationController
 
   def edit
     @members = @club.sims.where.not(id: @club.leader_id).by_name.includes(:household)
-    @others = @club.game_save.sims.where.not(id: @club.club_memberships.select(:sim_id)).by_name.includes(:household)
+    @others = @club.game_save.sims.living.where.not(id: @club.club_memberships.select(:sim_id)).by_name.includes(:household)
   end
 
   def update

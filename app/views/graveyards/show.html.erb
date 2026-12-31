@@ -1,0 +1,26 @@
+<% content_for :title, "Graveyard" %>
+<% content_for :own_heading, "yes" %>
+
+<header>
+  <%= page_title "Graveyard" %>
+  <p class="text-muted">Everyone who's at rest in <%= @game_save.name %>.</p>
+</header>
+
+<%= render "sims/tabs", game_save: @game_save, resting: @deaths.size, here: "graveyard" %>
+
+<% if @deaths.any? %>
+  <section class="graveyard" aria-label="Headstones">
+    <span class="graveyard-stars" aria-hidden="true"></span>
+    <span class="graveyard-clouds" aria-hidden="true"></span>
+    <span class="graveyard-moon" aria-hidden="true"></span>
+    <ul>
+      <%= render partial: "deaths/headstone", collection: @deaths, as: :death %>
+    </ul>
+  </section>
+  <p class="text-muted text-small">Playable ghosts stay with your living Sims.</p>
+<% else %>
+  <div class="empty-state">
+    <strong>Nobody's here yet</strong>
+    <p>When a Sim dies, choose Record a death on their page. For a pet, choose Change under their photo on the household's page.</p>
+  </div>
+<% end %>

@@ -12,7 +12,8 @@ module ImportPlan::Backup
 
   def backup_additions
     { "changed lot" => (@lots | @lot_owners.map(&:first)).size, "unit" => @units.size, "small business" => @businesses.size,
-      "club" => @clubs.size, "dynasty" => @dynasties.size, "mod or CC entry" => @library.size, "to-do" => @todos.size, "holiday" => @holidays.size }
+      "club" => @clubs.size, "dynasty" => @dynasties.size, "mod or CC entry" => @library.size, "to-do" => @todos.size, "holiday" => @holidays.size,
+      "death" => @deaths.size }
   end
 
   # Lots and units come before households, because a home has to be the right type to move into
@@ -25,7 +26,7 @@ module ImportPlan::Backup
   # The rest needs households and Sims to connect to
   def plan_backup
     @lot_owners.select! { |owner| owner[1] = owner_called(*owner) }
-    @businesses, @clubs, @dynasties, @ties, @library, @todos, @holidays = [], [], [], [], [], [], []
+    @businesses, @clubs, @dynasties, @ties, @library, @todos, @holidays, @deaths = [], [], [], [], [], [], [], []
     @import.backup_rows("Small businesses").each { |row| plan_business(row) }
     @import.backup_rows("Clubs").each { |row| plan_club(row) }
     @import.backup_rows("Club members").each { |row| plan_club_member(row) }
@@ -35,6 +36,7 @@ module ImportPlan::Backup
     @import.backup_rows("Mods & CC").each { |row| plan_library_entry(row) }
     @import.backup_rows("To-do").each { |row| plan_todo(row) }
     @import.backup_rows("Holidays").each { |row| plan_holiday(row) }
+    @import.backup_rows("Graveyard").each { |row| plan_death(row) }
   end
 
   # --- Lots and units ---
@@ -372,6 +374,31 @@ module ImportPlan::Backup
 
   def existing_holidays = @existing_holidays ||= Holiday.where(game_save: @save).pluck(:season, :name).map { |season, name| [ season, key_for(name) ] }.to_set
 
+  # --- Deaths ---
+
+  # Only for Sims and pets this import adds. The ones already in the save stay as they are.
+  def plan_death(row)
+    return unless row["Name"] && row["Cause"]
+
+    household = row["Last household"] && look_up(row["Last household"], homes_by_name, existing_households)
+    who = row["Kind"] == "Pet" ? new_pet(row["Name"], household) : sim_called(row["Name"])
+    return missing(row, "Graveyard", row["Name"], "Their death won't be added.") if who.nil? && row["Kind"] != "Pet"
+    return if !who.is_a?(ImportPlan::Member) || @deaths.any? { |_, member| member.equal?(who) }
+
+    save_lot = lot_in(row, "World", "Lot", "Their resting place will be left blank.")
+    place = choice(row, "Laid to rest", "Laid to rest", resting_places)
+    place = nil if save_lot.nil? && place != "gone"
+    death = Death.new(cause: row["Cause"], happened: row["When"], ghost: yes?(row, "Playable ghost", "Playable ghost"), resting_place: place,
+                      save_lot: save_lot, note: row["Note"], former_life_state: row["Life state before"])
+    @deaths << [ death, who, household ] if valid?(row, death)
+  end
+
+  def new_pet(name, household)
+    @pets.find { |member| key_for(member.record.name) == key_for(name) && member.home.equal?(household) && @deaths.none? { |_, taken| taken.equal?(member) } }
+  end
+
+  def resting_places = labels(Death::RESTING_PLACES.keys).merge(Death::RESTING_PLACES.to_h { |key, name| [ Import.simplify(name), key ] }).merge("homelot" => "other_lot", "noheadstone" => "gone")
+
   # --- Shared ---
 
   # An export writes lists as "Caring; Bold"
@@ -401,6 +428,7 @@ module ImportPlan::Backup
     @ties.each { |dynasty, other, kind| DynastyRelationship.create!(dynasty_id: dynasty.id, other_id: other.id, kind: kind) }
     @library.each { |entry| save_library_entry(entry) }
     @todos.each { |record, column, about| record.update!(game_save: @save, **(column ? { column => about.id } : {})) }
+    @deaths.each { |death, who, household| death.update!((who.record.is_a?(Pet) ? :pet_id : :sim_id) => who.id, household_id: household&.id) }
     save_details
     save_holidays
   end

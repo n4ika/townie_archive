@@ -21,14 +21,15 @@ class SaveExport
       "Lots" => lot_rows, "Units" => unit_rows, "Small businesses" => business_rows,
       "Clubs" => club_rows, "Club members" => club_member_rows,
       "Dynasties" => dynasty_rows, "Dynasty members" => dynasty_member_rows,
-      "Dynasty relationships" => dynasty_relationship_rows, "Mods & CC" => mod_rows, "To-do" => todo_rows, "Holidays" => holiday_rows
+      "Dynasty relationships" => dynasty_relationship_rows, "Mods & CC" => mod_rows, "To-do" => todo_rows, "Holidays" => holiday_rows,
+      "Graveyard" => death_rows
     }
   end
 
   private
 
   # Loaded once each, because several tabs use them
-  def households = @households ||= @game_save.households.by_name.includes(:pets, :unit).to_a
+  def households = @households ||= @game_save.households.by_name.includes(:all_pets, :unit).to_a
   def sims = @sims ||= @game_save.sims.by_name.includes(:career, :school_activity, :degree, :aspiration, :traits, :sim_skills).to_a
   def clubs = @clubs ||= @game_save.clubs.sorted("name").includes(:requirements, :activities, :club_memberships, :hangout_lot_type).to_a
   def dynasties = @dynasties ||= @game_save.dynasties.sorted("name").includes(:dynasty_memberships).to_a
@@ -109,7 +110,7 @@ class SaveExport
 
   def pet_rows
     rows = households.flat_map do |household|
-      household.pets.map { |pet| [ pet.name, pet.species.humanize, household_names[household.id], pet.breed ] }
+      household.all_pets.map { |pet| [ pet.name, pet.species.humanize, household_names[household.id], pet.breed ] }
     end
 
     [ [ "Pet name", "Species", "Household", "Breed" ], *rows ]
@@ -202,6 +203,16 @@ class SaveExport
     end
 
     [ [ "Name", "Type", "Category", "Link", "Source", "Installed", "Required in this save", "Used by", "Notes", "Creator" ], *rows ]
+  end
+
+  # Playable ghosts are here too
+  def death_rows
+    rows = Death.in_save(@game_save).order(:created_at, :id).includes(:pet).map do |death|
+      [ death.pet ? death.pet.name : sim_names[death.sim_id], death.pet ? "Pet" : "Sim", household_names[death.household_id], death.cause, death.happened,
+        yes_no(death.ghost?), Death::RESTING_PLACES[death.resting_place], *place(death.save_lot_id), death.note, death.former_life_state ]
+    end
+
+    [ [ "Name", "Kind", "Last household", "Cause", "When", "Playable ghost", "Laid to rest", "World", "Lot", "Note", "Life state before" ], *rows ]
   end
 
   def holiday_rows

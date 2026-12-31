@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_30_000900) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_30_001100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -114,6 +114,28 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_000900) do
     t.index ["hangout_lot_id"], name: "index_clubs_on_hangout_lot_id"
     t.index ["hangout_lot_type_id"], name: "index_clubs_on_hangout_lot_type_id"
     t.index ["leader_id"], name: "index_clubs_on_leader_id"
+  end
+
+  create_table "deaths", force: :cascade do |t|
+    t.bigint "sim_id"
+    t.bigint "pet_id"
+    t.string "cause", null: false
+    t.string "happened"
+    t.boolean "ghost", default: false, null: false
+    t.string "resting_place"
+    t.bigint "save_lot_id"
+    t.text "note"
+    t.bigint "household_id"
+    t.bigint "relationship_id"
+    t.string "former_life_state"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["household_id"], name: "index_deaths_on_household_id"
+    t.index ["pet_id"], name: "index_deaths_on_pet_id", unique: true
+    t.index ["relationship_id"], name: "index_deaths_on_relationship_id"
+    t.index ["save_lot_id"], name: "index_deaths_on_save_lot_id"
+    t.index ["sim_id"], name: "index_deaths_on_sim_id", unique: true
+    t.check_constraint "num_nonnulls(sim_id, pet_id) = 1", name: "deaths_sim_or_pet"
   end
 
   create_table "degrees", force: :cascade do |t|
@@ -598,6 +620,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_000900) do
   add_foreign_key "clubs", "lot_types", column: "hangout_lot_type_id"
   add_foreign_key "clubs", "save_lots", column: "hangout_lot_id", on_delete: :nullify
   add_foreign_key "clubs", "sims", column: "leader_id", on_delete: :nullify
+  add_foreign_key "deaths", "households", on_delete: :nullify
+  add_foreign_key "deaths", "pets", on_delete: :cascade
+  add_foreign_key "deaths", "relationships", on_delete: :nullify
+  add_foreign_key "deaths", "save_lots", on_delete: :nullify
+  add_foreign_key "deaths", "sims", on_delete: :cascade
   add_foreign_key "dismissed_warnings", "users", on_delete: :cascade
   add_foreign_key "dynasties", "game_saves"
   add_foreign_key "dynasty_memberships", "dynasties", on_delete: :cascade

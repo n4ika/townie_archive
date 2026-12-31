@@ -9,6 +9,8 @@
   <%= link_to "Add Sim", new_sim_path, class: "button button-primary", data: { turbo_frame: "modal" } %>
 </header>
 
+<%= render "sims/tabs", game_save: Current.user.open_save, resting: Death.in_save(Current.user.open_save).at_rest.count, here: "sims" %>
+
 <% if @sims.none? %>
   <%= render "shared/first_entry", title: "Sim roster", picture: "sims", nothing: "No Sims yet",
         hint: "Add your first Sim. You can give them a household now or later." do %>

@@ -15,6 +15,12 @@
     </div>
   <% end %>
 
+  <% if Current.user.shows?("deaths") && @sim.death.nil? %>
+    <div class="form-notice">
+      <p><strong>Did they die in your game?</strong> <%= link_to "Record a death instead", new_sim_death_path(@sim), data: { turbo_frame: "modal" } %>. They'll move to the graveyard, and their family tree stays complete.</p>
+    </div>
+  <% end %>
+
   <div class="dialog-actions">
     <button type="button" class="button button-secondary" data-action="dialog#close" autofocus>Cancel</button>
     <%= button_to "Delete Sim", sim_path(@sim), method: :delete, class: "button button-danger" %>

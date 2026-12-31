@@ -6,6 +6,7 @@ module ShownParts
   DETAILS = {
     "todo-menu" => [ "To-do in the menu", "Also the to-do cards on household, Sim, world and lot pages" ],
     "calendar" => [ "Calendar in the menu", "Seasons and holidays" ],
+    "deaths" => [ "Deaths and the graveyard", "Record a death on Sims and pets, and see their headstones" ],
     "household-status" => [ "Household status", "Playing, Paused or Finished" ],
     "rental-details" => [ "Rental details", "Rent, lease length, rating and rules on each unit" ],
     "dynasty-levels" => [ "Dynasty prestige and unity", "The levels from 1 to 10" ]

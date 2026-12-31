@@ -1,0 +1,44 @@
+<%# One headstone in the graveyard. Its colors are in graveyard.css. %>
+<% record, pet, shape = death.record, death.pet, death.shape %>
+<% width, height = pet ? [ 130, 190 ] : [ 200, 290 ] %>
+<% shape = "pet" if pet %>
+<% outline = "stone-#{death.id}" %>
+<li class="headstone headstone-<%= shape %> stone-<%= death.stone %>">
+  <svg viewBox="-8 -10 <%= width + 32 %> <%= height + 18 %>" preserveAspectRatio="none" aria-hidden="true">
+    <defs>
+      <path id="<%= outline %>" d="<%= DeathsHelper::STONE_SHAPES[shape] %>"/>
+      <clipPath id="<%= outline %>-clip"><use href="#<%= outline %>"/></clipPath>
+    </defs>
+    <g class="stone-side"><% 16.step(2, -2) do |step| %><use href="#<%= outline %>" x="<%= step %>" y="<%= -step * 0.45 %>"/><% end %></g>
+    <use href="#<%= outline %>" class="stone-face"/>
+    <g clip-path="url(#<%= outline %>-clip)">
+      <g transform="scale(<%= width / 200.0 %> <%= height / 290.0 %>)">
+        <path class="stone-light" d="M0 0H110L60 90L0 130Z"/>
+        <path class="stone-light" opacity=".45" d="M110 0H200V120L150 80Z"/>
+        <path class="stone-dark" opacity=".7" d="M200 90L150 190L200 290Z"/>
+        <path class="stone-light" opacity=".6" d="M0 190L60 240L40 290H0Z"/>
+        <path class="stone-dark" opacity=".5" d="M60 290L120 250L200 290Z"/>
+        <% unless shape.in?(%w[pet heart]) %><path class="stone-moss" opacity=".55" d="M0 220L10 230L6 250L20 264L14 290H0Z"/><% end %>
+      </g>
+    </g>
+    <use href="#<%= outline %>" class="stone-outline"/>
+    <% if death.rests_gone? && !pet %><path class="stone-crack" d="M92 22L86 44L100 58L92 74M168 34L160 60L172 78M200 210L180 216L170 238L176 250"/><% end %>
+  </svg>
+  <span class="grave-grass" aria-hidden="true"></span>
+  <% unless death.rests_gone? %><span class="grave-flowers" aria-hidden="true"><i></i><i></i><% unless pet %><i></i><% end %></span><% end %>
+
+  <div class="epitaph">
+    <span class="grave-photo">
+      <% if pet && !pet.photo %>
+        <svg viewBox="0 0 60 54" class="paw" aria-hidden="true"><ellipse cx="30" cy="40" rx="15" ry="12"/><ellipse cx="9" cy="24" rx="6" ry="8"/><ellipse cx="22" cy="12" rx="6" ry="9"/><ellipse cx="38" cy="12" rx="6" ry="9"/><ellipse cx="51" cy="24" rx="6" ry="8"/></svg>
+      <% else %>
+        <%= pet ? record_photo(pet) : sim_picture(record) %>
+      <% end %>
+    </span>
+    <h2><%= pet ? link_to(record.name, edit_pet_death_path(pet), data: { turbo_frame: "modal" }) : link_to(record.name, record) %></h2>
+    <p><%= death_subject(record) %></p>
+    <p class="grave-cause"><%= death.cause_in_words %></p>
+    <% if death.happened %><p><%= death.happened %></p><% end %>
+    <% if resting_words(death) %><p><strong><%= resting_words(death) %></strong></p><% end %>
+  </div>
+</li>

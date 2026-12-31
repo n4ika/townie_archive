@@ -31,6 +31,6 @@ class HouseholdMembersController < ApplicationController
   end
 
   def available_sims
-    @household.game_save.sims.without_household
+    @household.game_save.sims.living.without_household
   end
 end

@@ -1,0 +1,7 @@
+<%# Between the living and the graveyard. Hidden with the rest of deaths. %>
+<% if Current.user.shows?("deaths") || here == "graveyard" %>
+  <nav class="tab-picker sims-tabs" aria-label="Living or at rest">
+    <%= link_to "Living Sims (#{game_save.sims.living.count})", sims_path, aria: { current: ("page" if here == "sims") } %>
+    <%= link_to "Graveyard (#{resting})", graveyard_path, aria: { current: ("page" if here == "graveyard") } %>
+  </nav>
+<% end %>

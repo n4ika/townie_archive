@@ -277,6 +277,8 @@ class ImportTest < ActiveSupport::TestCase
     SimSkill.create!(sim: odessa, skill: skills(:gardening), level: 8)
     SimSkill.create!(sim: odessa, skill: skills(:logic), level: 3)
     Relationship.create!(sim: odessa, other_sim: mira, relationship_type: relationship_types(:child))
+    Death.for(mira, cause: "Lost at sea", happened: "Fall, year 2", resting_place: "other_lot", save_lot: lot, note: "Brave", leave_clubs: false).record!
+    Death.for(pets(:clover), cause: "Old age", resting_place: "gone").record!
   end
 
   def tabs_of(save) = SaveExport.new(GameSave.find(save.id)).tabs

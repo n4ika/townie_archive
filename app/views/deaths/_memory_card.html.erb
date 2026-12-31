@@ -1,0 +1,15 @@
+<%# On the page of a Sim who died. "at-rest" also turns their photo black and white. %>
+<section class="card memory-card <%= "at-rest" unless death.ghost? %>">
+  <div class="card-heading">
+    <h2>In memory</h2>
+    <%= link_to "Change", edit_sim_death_path(death.sim), class: "text-link", data: { turbo_frame: "modal" }, aria: { label: "Change what's in memory" } %>
+  </div>
+  <div class="<%= "memory-columns" if death.note %>">
+    <%= facts "Cause of death" => death.cause_in_words,
+          "When" => death.happened,
+          "Last household" => (link_to(death.household.name, death.household) if death.household && !death.ghost?),
+          "Resting place" => (death.save_lot ? link_to(death.save_lot.name, death.save_lot) : resting_words(death)),
+          "Now" => ("A playable ghost" if death.ghost?) %>
+    <% if death.note %><p class="memory-note"><%= note_with_links(death.note) %></p><% end %>
+  </div>
+</section>

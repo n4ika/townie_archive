@@ -5,16 +5,17 @@
 <% notes_path = edit_sim_section_path(@sim, "notes") %>
 
 <div class="record-top">
-  <%= render "shared/crumbs", trail: [ [ "Sims", sims_path ] ], name: @sim.name %>
+  <%= render "shared/crumbs", trail: [ [ "Sims", sims_path ], ([ "Graveyard", graveyard_path ] if @sim.at_rest?) ].compact, name: @sim.name %>
   <div class="record-actions">
     <%= render "todos/add_button", record: @sim %>
     <%= link_to "Edit", edit_sim_path(@sim), class: "button button-secondary", data: { turbo_frame: "modal" } %>
+    <%= link_to "Record a death", new_sim_death_path(@sim), class: "button button-secondary", data: { turbo_frame: "modal" } if Current.user.shows?("deaths") && @sim.death.nil? %>
     <%= link_to "Delete", confirm_destroy_sim_path(@sim), class: "button button-secondary", data: { turbo_frame: "modal" } %>
   </div>
 </div>
 
 <%= render "shared/record_heading", name: @sim.name, color: photo_color(@sim), picture: record_photo(@sim, :image) || initials_picture(@sim),
-      caption: photo_caption(@sim, home ? "at home in #{home.world.name}" : "no home yet") do %>
+      caption: photo_caption(@sim, @sim.at_rest? ? "rest well, #{@sim.first_name}" : (home ? "at home in #{home.world.name}" : "no home yet")) do %>
   <% if @sim.notes.present? %>
     <%= render "shared/about_paper", notes: @sim.notes, path: notes_path %>
   <% else %>
@@ -24,6 +25,8 @@
     </p>
   <% end %>
 <% end %>
+
+<%= render "deaths/memory_card", death: @sim.death if @sim.death %>
 
 <% if household %>
   <%= render "households/size_warning", household: household %>
@@ -68,7 +71,7 @@
             "Life state" => @sim.life_state,
             "Pronouns" => @sim.pronouns || "—",
             **partner_fact(@sim),
-            "Household" => household_fact(@sim),
+            "Household" => (household_fact(@sim) unless @sim.at_rest?),
             "Lives in" => (link_to(home.world.name, home.world) if home),
             "Career" => career_fact(@sim),
             "Aspiration" => aspiration_fact(@sim),

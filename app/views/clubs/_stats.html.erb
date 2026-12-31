@@ -10,7 +10,7 @@
   <%= scrap "Clubs", total, paper: "lilac", note: "in this save" %>
   <%= scrap "Memberships", memberships, paper: "pink", note: "across all clubs" %>
   <%= scrap "Sims in a club", sims_in_clubs, paper: "yellow",
-        note: "#{share(sims_in_clubs, Current.user.open_save.sims.count)} of all Sims",
+        note: "#{share(sims_in_clubs, Current.user.open_save.sims.living.count)} of all Sims",
         path: (sims_path(club: "any", anchor: "list") if sims_in_clubs.positive?) %>
   <%= scrap "Average size", memberships.fdiv(total).round, paper: "sky", note: "members per club" %>
   <%= scrap "Largest club", largest, paper: "mint",

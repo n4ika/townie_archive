@@ -31,7 +31,7 @@ class Dashboard
     @game_save = game_save
   end
 
-  def sims = game_save.sims
+  def sims = game_save.sims.living
   def households = game_save.households
   def save_lots = game_save.save_lots
 
@@ -73,7 +73,7 @@ class Dashboard
   end
 
   def housed_count = @housed_count ||= households.on_a_lot.count
-  def sims_in_clubs = ClubMembership.where(club: game_save.clubs).distinct.count(:sim_id)
+  def sims_in_clubs = ClubMembership.where(club: game_save.clubs, sim: sims).distinct.count(:sim_id)
 
   # Population
 
@@ -178,7 +178,8 @@ class Dashboard
 
   # [ Sim, how many relationships they have ], from either side of each pair
   def most_connected_sims
-    pairs = Relationship.where(sim: sims).pluck(:sim_id, :other_sim_id).flatten.tally
+    living = sims.ids.to_set
+    pairs = Relationship.where(sim: game_save.sims).pluck(:sim_id, :other_sim_id).flatten.tally.select { |id, _| living.include?(id) }
     top = pairs.sort_by { |id, count| -count }.first(5)
     found = Sim.where(id: top.map(&:first)).index_by(&:id)
     top.map { |id, count| [ found[id], count ] }.sort_by { |sim, count| [ -count, sim.name ] }

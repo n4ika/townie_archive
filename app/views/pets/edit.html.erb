@@ -2,6 +2,7 @@
   <%= render "pets/form", pet: @pet, household: @household %>
 
   <div class="dialog-remove">
+    <%= link_to "Record a death", new_pet_death_path(@pet), class: "button button-secondary", data: { turbo_frame: "modal" } if Current.user.shows?("deaths") && @pet.death.nil? %>
     <%= button_to "Remove pet", pet_path(@pet), method: :delete, class: "button button-danger",
           form: { data: { turbo_confirm: "Remove #{@pet.name_in_database}? This can't be undone." } } %>
   </div>

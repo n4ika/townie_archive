@@ -49,12 +49,31 @@ class HouseholdsController < ApplicationController
     redirect_to @household unless turbo_frame_request?
   end
 
+  # If anyone in the graveyard lived here, the pop-up asks whether they move to another household or go too
   def destroy
-    @household.destroy!
+    if @household.headstones.exists?
+      case params[:headstones]
+      when "move"
+        new_home = @household.game_save.households.where.not(id: @household.id).find_by(id: params[:move_to])
+        return ask_again("Choose a household for the headstones.") unless new_home
+      when "delete" then new_home = nil
+      else return ask_again("Choose what happens to the headstones.")
+      end
+    end
+
+    Household.transaction do
+      new_home ? @household.move_headstones_to(new_home) : @household.delete_resting_sims
+      @household.destroy!
+    end
     redirect_from_modal households_path, notice: "#{@household.name} deleted."
   end
 
   private
+
+  def ask_again(problem)
+    @problem = problem
+    render :confirm_destroy, status: :unprocessable_content
+  end
 
   def set_household
     @household = Household.where(game_save: Current.user.game_saves).find(params[:id])

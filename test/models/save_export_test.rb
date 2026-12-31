@@ -13,7 +13,7 @@ class SaveExportTest < ActiveSupport::TestCase
     tabs = SaveExport.new(@save).tabs
 
     assert_equal [ "About this save", "Households", "Sims", "Relationships", "Pets", "Lots", "Units", "Small businesses", "Clubs", "Club members",
-                   "Dynasties", "Dynasty members", "Dynasty relationships", "Mods & CC", "To-do", "Holidays" ], tabs.keys
+                   "Dynasties", "Dynasty members", "Dynasty relationships", "Mods & CC", "To-do", "Holidays", "Graveyard" ], tabs.keys
     assert_equal [ "Household name", "World", "Lot", "Unit", "Funds", "Generation", "Roommates", "EA family", "Notes" ],
                  tabs["Households"].first.first(9)
     assert_equal [ "First name", "Last name", "Pronouns", "Age", "Life state", "Career", "Aspiration", "Household", "Notes", "Occupation" ],
@@ -85,7 +85,7 @@ class SaveExportTest < ActiveSupport::TestCase
     zip = Zip::File.open_buffer(StringIO.new(SaveExport.new(@save).to_xlsx))
     zip.each { |entry| files[entry.name] = entry.get_input_stream.read.force_encoding("UTF-8") }
 
-    assert_equal 16, files.keys.grep(%r{worksheets/sheet\d+\.xml\z}).size
+    assert_equal 17, files.keys.grep(%r{worksheets/sheet\d+\.xml\z}).size
     assert_match "Mods &amp; CC", files["xl/workbook.xml"]
     assert files.values.any? { |xml| xml.include?("=1+1") }
     assert files.values.none? { |xml| xml.include?("<f>") }

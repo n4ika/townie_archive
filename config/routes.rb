@@ -67,8 +67,13 @@ Rails.application.routes.draw do
     resources :members, only: %i[new create destroy], controller: "household_members"
     resources :sections, only: %i[edit update], controller: "household_sections"
   end
+  resources :pets, only: [] do
+    resource :death, only: %i[new create edit update destroy]
+  end
 
+  resource :graveyard, path: "sims/graveyard", only: :show
   resources :sims do
+    resource :death, only: %i[new create edit update destroy]
     get :confirm_destroy, on: :member
     get :random, on: :member
     resources :clubs, only: %i[new create], controller: "sim_clubs"

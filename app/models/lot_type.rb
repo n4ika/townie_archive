@@ -40,4 +40,6 @@ class LotType < ApplicationRecord
   def home?
     residential? && !rental?
   end
+
+  def cemetery? = name == "Cemetery"
 end

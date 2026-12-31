@@ -28,6 +28,7 @@ class Sim < ApplicationRecord
   has_many :traits, -> { order(:name) }, through: :sim_traits
   # Each pair of Sims is saved once, from either side, so see all_relationships for both. Removed with the Sim by the database.
   has_many :relationships, inverse_of: :sim
+  has_one :death # removed with them by the database
   has_many :reverse_relationships, class_name: "Relationship", foreign_key: :other_sim_id, inverse_of: :other_sim
   # Highest level first, then by name. Removed with the Sim by the database.
   has_many :sim_skills, -> { includes(:skill).order(level: :desc).order(Skill.arel_table[:name].asc).references(:skill) }, inverse_of: :sim
@@ -49,6 +50,8 @@ class Sim < ApplicationRecord
 
   scope :by_name, -> { order(arel_table[:first_name].lower, arel_table[:last_name].lower, :id) }
   scope :grown_up, -> { where(age: GROWN_UP) }
+  # Everyone but those in the graveyard. Playable ghosts are in here.
+  scope :living, -> { where.not(id: Death.at_rest.where.not(sim_id: nil).select(:sim_id)) }
 
   # Relationship status comes from relationships: the most committed romance a Sim has, in this order.
   # These labels read the same from both sides, so either Sim in the pair has the same status.
@@ -173,7 +176,7 @@ class Sim < ApplicationRecord
     if cas_traits.size > cas_limit
       warnings << "#{first_name} has #{cas_traits.size} Personality/CAS traits, and the game allows #{cas_limit} for #{age_plural}."
     end
-    misfits = traits.reject { |trait| trait.fits?(age) }.map(&:name)
+    misfits = traits.reject { |trait| trait.fits?(age) || trait.category == "Death" }.map(&:name)
     warnings << "#{misfits.to_sentence} #{misfits.one? ? "isn't" : "aren't"} available to #{age_plural} in the game." if misfits.any?
     warnings
   end
@@ -253,15 +256,18 @@ class Sim < ApplicationRecord
 
   # Who comes before and after this Sim, for the links at the bottom of their page. It goes round in a circle:
   # everyone in their household, or the whole save for a Sim who lives alone. Nothing for the only Sim in a save.
+  # Those at rest have the graveyard to themselves.
   def webring
     housemates = household ? household.sims.by_name.to_a : []
-    ring = housemates.many? ? housemates : game_save.sims.by_name.select(:id, :first_name, :last_name).to_a
+    others = at_rest? ? game_save.sims.where.not(id: game_save.sims.living.select(:id)) : game_save.sims.living
+    ring = housemates.many? ? housemates : others.by_name.select(:id, :first_name, :last_name).to_a
     return unless ring.many?
 
     place = ring.index { |sim| sim.id == id }
-    { name: (housemates.many? ? household : game_save).name, previous: ring[place - 1], next: ring[(place + 1) % ring.size] }
+    { name: at_rest? ? "graveyard" : (housemates.many? ? household : game_save).name, previous: ring[place - 1], next: ring[(place + 1) % ring.size] }
   end
 
+  def at_rest? = death.present? && !death.ghost?
   def grown_up? = age.in?(GROWN_UP)
   def studying? = university_enrolled? || university_graduated?
   def university_name = UNIVERSITIES[university]

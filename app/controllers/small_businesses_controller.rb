@@ -48,7 +48,9 @@ class SmallBusinessesController < ApplicationController
   def set_place
     game_save = @business ? @business.game_save : Current.user.open_save
     @place = @business ? @business.lot : game_save.save_lots.find_by(id: params[:lot]) if params[:from] == "lot"
-    @owners = (@place && !@place.lot_type&.venue? ? Sim.where(household: @place.households) : game_save.sims).by_name
+    # Whoever owns it now stays in the list, even if they've died
+    sims = @place && !@place.lot_type&.venue? ? Sim.where(household: @place.households) : game_save.sims
+    @owners = sims.living.or(sims.where(id: @business&.owner_id)).by_name
   end
 
   def place_details

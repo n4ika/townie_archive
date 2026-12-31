@@ -34,6 +34,7 @@ class SaveCopy
       copy_dynasties if part?("dynasties")
       copy_mods if part?("mods")
       copy_todos
+      copy_deaths
       copy(Holiday.where(game_save_id: original.id)) { { game_save_id: game_save.id } }
       copy_photos
       true
@@ -76,7 +77,7 @@ class SaveCopy
 
     copy(SimTrait.where(sim_id: sims.keys)) { |sim_trait| { sim_id: sims[sim_trait.sim_id] } }
     copy(SimSkill.where(sim_id: sims.keys)) { |sim_skill| { sim_id: sims[sim_skill.sim_id] } }
-    copy(Relationship.where(sim_id: sims.keys)) { |row| { sim_id: sims[row.sim_id], other_sim_id: sims[row.other_sim_id] } }
+    @relationships = copy(Relationship.where(sim_id: sims.keys)) { |row| { sim_id: sims[row.sim_id], other_sim_id: sims[row.other_sim_id] } }
 
     copy(SmallBusiness.where(game_save_id: original.id)) do |business|
       { game_save_id: game_save.id, owner_id: sims[business.owner_id], save_lot_id: @lots[business.save_lot_id] }
@@ -136,6 +137,14 @@ class SaveCopy
   def copy_todos
     copy(Todo.where(game_save_id: original.id)) do |todo|
       { game_save_id: game_save.id, sim_id: @sims[todo.sim_id], household_id: @households[todo.household_id], save_lot_id: @lots[todo.save_lot_id] }
+    end
+  end
+
+  # Only for the Sims and pets that came along
+  def copy_deaths
+    copy(Death.where(sim_id: @sims.keys).or(Death.where(pet_id: @pets.to_h.keys))) do |death|
+      { sim_id: @sims[death.sim_id], pet_id: @pets.to_h[death.pet_id], household_id: @households[death.household_id],
+        save_lot_id: @lots[death.save_lot_id], relationship_id: @relationships.to_h[death.relationship_id] }
     end
   end
 

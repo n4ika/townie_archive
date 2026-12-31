@@ -1,0 +1,8 @@
+<%= render "shared/modal", title: "In memory", subtitle: @record.name do %>
+  <%= render "deaths/form", death: @death %>
+
+  <div class="dialog-remove">
+    <%= button_to "Bring #{@record.is_a?(Sim) ? @record.first_name : @record.name} back to life", death_path_for(@record), method: :delete, class: "button button-secondary",
+          form: { data: { turbo_confirm: "Bring #{@record.name} back to life? This clears what you've written about their death." } } %>
+  </div>
+<% end %>

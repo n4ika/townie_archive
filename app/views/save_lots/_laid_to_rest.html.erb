@@ -1,0 +1,26 @@
+<%# Cemeteries only: everyone whose resting place is this lot %>
+<% deaths = Death.where(save_lot: save_lot).order(created_at: :desc, id: :desc).preload(:sim, :pet) %>
+<section class="card">
+  <div class="card-heading">
+    <h2>Laid to rest here</h2>
+    <% if deaths.any? %><span><%= deaths.size %></span><% end %>
+  </div>
+  <% if deaths.any? %>
+    <ul class="row-list striped">
+      <% deaths.each do |death| %>
+        <li>
+          <div>
+            <strong><%= death.sim ? link_to(death.sim.name, death.sim) : link_to(death.pet.name, graveyard_path) %></strong>
+            <small><%= [ death_subject(death.record), death.cause_in_words, death.happened ].compact.join(" · ") %></small>
+          </div>
+          <% if death.ghost? %><span class="chip chip-teal">Playable ghost</span><% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <div class="empty-state">
+      <strong>Nobody yet</strong>
+      <p>When you record a death, choose this lot as their resting place.</p>
+    </div>
+  <% end %>
+</section>

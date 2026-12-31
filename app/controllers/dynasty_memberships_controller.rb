@@ -48,6 +48,6 @@ class DynastyMembershipsController < ApplicationController
   end
 
   def available_sims
-    @dynasty.game_save.sims.without_dynasty
+    @dynasty.game_save.sims.living.without_dynasty
   end
 end

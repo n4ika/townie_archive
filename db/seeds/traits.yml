@@ -1387,7 +1387,7 @@
   ages: [teen, young_adult, adult, elder]
   pack: Seasons
   club_requirement: false
-- name: Death by Poision
+- name: Death by Poison
   kind: bonus
   category: Death
   ages: [teen, young_adult, adult, elder]

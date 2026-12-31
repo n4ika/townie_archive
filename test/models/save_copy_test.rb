@@ -15,8 +15,12 @@ class SaveCopyTest < ActiveSupport::TestCase
     [ "sim-#{@odessa.id}", "household-#{@fen.id}", "lot-#{@lot.id}", "" ].each { |key| @save.todos.create!(body: "About #{key}", about_key: key) }
     @save.update!(house_rules: "Be kind", lifespan: "short", season_length: 7)
     @save.holidays.create!(name: "Harvestfest", season: "fall", day: 5, traditions: [ "Grand Meal" ])
+    Death.for(@odessa, cause: "Lost at sea", ghost: true, resting_place: "other_lot", save_lot: @lot).record!
     copy = duplicate
 
+    copied = Death.in_save(copy).sole
+    assert_equal [ "Lost at sea", copy, copy ], [ copied.cause, copied.sim.game_save, copied.save_lot.game_save ]
+    assert_equal "Willow Fen", copied.household.name
     assert_equal [ "Harvestfest", 5, [ "Grand Meal" ] ], copy.holidays.sole.then { |holiday| [ holiday.name, holiday.day, holiday.traditions ] }
     assert_equal [ "Copy of Oakmere Legacy", "spring" ], [ copy.name, copy.starting_season ]
     assert_equal [ "Be kind", "short", 7 ], [ copy.house_rules, copy.lifespan, copy.season_length ]

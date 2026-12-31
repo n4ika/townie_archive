@@ -13,12 +13,13 @@ class Household < ApplicationRecord
 
   SIM_COUNT = "(SELECT COUNT(*) FROM sims WHERE sims.household_id = households.id)".freeze
   MEMBER_COUNT = "(#{SIM_COUNT} + (SELECT COUNT(*) FROM pets WHERE pets.household_id = households.id " \
-                 "AND pets.species <> 'small_pet'))".freeze
+                 "AND pets.species <> 'small_pet' AND NOT EXISTS (SELECT 1 FROM deaths WHERE deaths.pet_id = pets.id)))".freeze
 
   belongs_to :game_save
   belongs_to :save_lot, optional: true # none means no home, such as a townie
   belongs_to :unit, optional: true     # only when the lot is a rental
-  has_many :pets, -> { order(:created_at) }, dependent: :destroy
+  has_many :pets, -> { living.order(:created_at) }
+  has_many :all_pets, -> { order(:created_at) }, class_name: "Pet", dependent: :destroy # with the ones who died
   has_many :sims, -> { order(:created_at, :id) }, dependent: :nullify
 
   # Only a label for the player. A paused or finished household still counts everywhere.
@@ -113,6 +114,22 @@ class Household < ApplicationRecord
     owned = owned.or(game_save.save_lots.rentals.where(owner_id: nil)) if game_save.default_rental_owner_id == id
     owned.order(:name)
   end
+
+  # Everyone in the graveyard whose last household was this one
+  def headstones = Death.at_rest.where(household_id: id).or(Death.at_rest.where(pet_id: all_pets.select(:id)))
+
+  # Before deleting this household: another one becomes their last household instead
+  def move_headstones_to(household)
+    transaction do
+      deaths = headstones.to_a
+      Pet.where(id: deaths.filter_map(&:pet_id)).update_all(household_id: household.id)
+      Death.where(id: deaths).update_all(household_id: household.id)
+    end
+    all_pets.reset
+  end
+
+  # Or they go with it. Pets are deleted with their household anyway.
+  def delete_resting_sims = Sim.where(id: headstones.select(:sim_id)).destroy_all
 
   # Makes addresses readable: /households/3-willow-fen
   def to_param

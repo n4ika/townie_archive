@@ -1,0 +1,85 @@
+<% sim = death.sim %>
+<%= form_with model: death, scope: :death, url: death_path_for(death.record), class: "form death-form" do |form| %>
+  <% if death.errors.any? %>
+    <ul role="alert" class="form-errors">
+      <% death.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <div class="field">
+    <%= form.label :cause_choice, "Cause of death" %>
+    <%= form.select :cause_choice, cause_options(death), { include_blank: "Choose one" }, required: true, autofocus: true, class: "cause-choice",
+          aria: ({ describedby: "cause-hint" } if sim) %>
+    <% if sim %><small id="cause-hint">Choosing one from the game also adds its trait.</small><% end %>
+  </div>
+  <div class="field own-cause">
+    <%= form.label :own_cause, "What happened?" %>
+    <%= form.text_field :own_cause, maxlength: 100, autocomplete: "off", placeholder: sim ? "e.g. Lost at sea" : "e.g. Ran away with the raccoons" %>
+  </div>
+
+  <div class="field">
+    <%= form.label :happened, "When (optional)" %>
+    <%= form.text_field :happened, maxlength: 100, autocomplete: "off", placeholder: "e.g. Winter, year 4" %>
+  </div>
+
+  <% if sim %>
+    <fieldset class="segments" aria-describedby="ghost-hint">
+      <legend>What happens next?</legend>
+      <label><%= form.radio_button :ghost, false %> <span>At rest</span></label>
+      <label><%= form.radio_button :ghost, true %> <span>Playable ghost</span></label>
+    </fieldset>
+    <p class="dialog-hint" id="ghost-hint">At rest moves them to the graveyard and out of their household. A playable ghost stays in the household, with Ghost as their life state.</p>
+  <% end %>
+
+  <fieldset class="segments rest-choice">
+    <legend>Where are they laid to rest? (optional)</legend>
+    <% Death::RESTING_PLACES.each do |place, name| %>
+      <label><%= form.radio_button :resting_place, place %> <span><%= name %></span></label>
+    <% end %>
+  </fieldset>
+  <div class="field rest-cemetery">
+    <% if (cemeteries = cemetery_options(death)).present? %>
+      <%= form.label :cemetery_id, "Which cemetery?" %>
+      <%= form.select :cemetery_id, cemeteries %>
+    <% else %>
+      <p class="dialog-hint">This save has no cemeteries. To add one, change a lot's type to Cemetery.</p>
+    <% end %>
+  </div>
+  <div class="field rest-lot">
+    <%= form.label :save_lot_id, "Which lot?" %>
+    <%= form.select :save_lot_id, resting_lot_options(death), include_blank: ("Choose a lot" unless death.household&.save_lot) %>
+  </div>
+  <p class="dialog-hint rest-gone">For an urn or headstone that was destroyed. Theirs will look broken in the graveyard.</p>
+
+  <% if sim && death.new_record? %>
+    <% if death.marriage %>
+      <% spouse = death.marriage.other_than(sim) %>
+      <div class="checkbox">
+        <%= form.check_box :widow, aria: { describedby: "widow-hint" } %>
+        <%= form.label :widow, "Make #{spouse.name} #{widowed(spouse)}" %>
+      </div>
+      <p class="dialog-hint" id="widow-hint">Changes their marriage to late spouse.</p>
+    <% end %>
+    <% if sim.club_memberships.any? %>
+      <div class="checkbox clubs-choice">
+        <%= form.check_box :leave_clubs %>
+        <%= form.label :leave_clubs, "Take #{sim.first_name} out of #{sim.clubs.sorted("name").map(&:name).to_sentence}" %>
+      </div>
+    <% end %>
+    <% if sim.dynasty_membership&.role_head? %>
+      <p class="dialog-hint"><%= sim.first_name %> is the head of <%= sim.dynasty.name %>. You can choose a new head on its page.</p>
+    <% end %>
+  <% end %>
+
+  <div class="field">
+    <%= form.label :note, "Note (optional)" %>
+    <%= form.text_area :note, rows: 3, placeholder: sim ? "Last words, or who was there" : "A favorite spot, or who misses them most" %>
+  </div>
+
+  <div class="dialog-actions">
+    <button type="button" class="button button-secondary" data-action="dialog#close">Cancel</button>
+    <%= form.submit death.new_record? ? "Record death" : "Save changes", class: "button button-primary" %>
+  </div>
+<% end %>

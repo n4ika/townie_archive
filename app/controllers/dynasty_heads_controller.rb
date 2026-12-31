@@ -7,7 +7,7 @@ class DynastyHeadsController < ApplicationController
 
   def edit
     @members = @dynasty.dynasty_memberships.where.not(role: [ "head", @role ]).includes(sim: :household).map(&:sim).sort_by { |sim| sim.name.downcase }
-    @others = @dynasty.game_save.sims.without_dynasty.by_name.includes(:household)
+    @others = @dynasty.game_save.sims.living.without_dynasty.by_name.includes(:household)
   end
 
   def update

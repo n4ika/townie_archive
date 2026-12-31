@@ -34,7 +34,7 @@
 
     <div class="field">
       <%= form.label :head_id, "Dynasty head (optional)" %>
-      <%= form.select :head_id, dynasty.game_save.sims.without_dynasty.by_name.map { |sim| [ sim.name, sim.id ] },
+      <%= form.select :head_id, dynasty.game_save.sims.living.without_dynasty.by_name.map { |sim| [ sim.name, sim.id ] },
             { include_blank: "None" }, aria: { describedby: "head-hint" } %>
       <small id="head-hint">Only Sims who aren't in a dynasty are listed. You can add members, ideals and allies next.</small>
     </div>

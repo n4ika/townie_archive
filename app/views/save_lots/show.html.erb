@@ -96,6 +96,8 @@
   <% end %>
 </div>
 
+<%= render "save_lots/laid_to_rest", save_lot: @save_lot if type&.cemetery? && Current.user.shows?("deaths") %>
+
 <%= render "todos/card", record: @save_lot %>
 
 <% if type&.rental? %><%= render "units/list", save_lot: @save_lot %><% end %>

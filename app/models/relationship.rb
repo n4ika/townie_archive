@@ -19,7 +19,12 @@ class Relationship < ApplicationRecord
 
   # The label as seen from viewer's page
   def type_for(viewer) = sim_id == viewer.id ? relationship_type : relationship_type.reverse
-  def label_for(viewer) = type_for(viewer).label_for(other_than(viewer))
+  def label_for(viewer)
+    type = type_for(viewer)
+    # A late spouse who's still alive is just the husband or wife on the page of the one who died
+    type = RelationshipType.find_by!(name: "Spouse") if type.name == "Late spouse" && viewer.at_rest? && !other_than(viewer).at_rest?
+    type.label_for(other_than(viewer))
+  end
 
   # Saves the relationship from viewer's side, so the chosen label reads "other is viewer's ___"
   def set_from(viewer, type)

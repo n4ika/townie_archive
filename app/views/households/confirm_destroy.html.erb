@@ -7,8 +7,36 @@
     This can't be undone.
   </p>
 
-  <div class="dialog-actions">
-    <button type="button" class="button button-secondary" data-action="dialog#close" autofocus>Cancel</button>
-    <%= button_to "Delete household", household_path(@household), method: :delete, class: "button button-danger" %>
-  </div>
+  <% headstones = @household.headstones.preload(:sim, :pet).to_a %>
+  <%= form_with url: household_path(@household), method: :delete, class: "form headstone-form" do |form| %>
+    <% if headstones.any? %>
+      <% others = @household.game_save.households.where.not(id: @household.id).by_name.pluck(:name, :id) %>
+      <% choice = params[:headstones].presence_in(%w[move delete]) || (others.any? ? "move" : nil) %>
+      <% if @problem %><p role="alert" class="form-errors"><%= @problem %></p><% end %>
+
+      <fieldset class="headstone-choices">
+        <legend><%= headstones.map { |death| death.record.name }.to_sentence %> <%= headstones.one? ? "is" : "are" %> in the graveyard. What happens to <%= headstones.one? ? "that headstone" : "those headstones" %>?</legend>
+        <% if others.any? %>
+          <div class="checkbox">
+            <%= form.radio_button :headstones, "move", checked: choice == "move" %>
+            <%= form.label :headstones, "Move to another household", value: "move" %>
+          </div>
+          <div class="field move-to">
+            <%= form.label :move_to, "Which household?" %>
+            <%= form.select :move_to, options_for_select(others, params[:move_to].to_i), include_blank: "Choose a household" %>
+          </div>
+        <% end %>
+        <div class="checkbox">
+          <%= form.radio_button :headstones, "delete", checked: choice == "delete" %>
+          <%= form.label :headstones, "Delete too, with everything about them", value: "delete" %>
+        </div>
+      </fieldset>
+      <% if others.none? %><p class="dialog-hint">To keep them, add another household first.</p><% end %>
+    <% end %>
+
+    <div class="dialog-actions">
+      <button type="button" class="button button-secondary" data-action="dialog#close" autofocus>Cancel</button>
+      <%= form.button "Delete household", class: "button button-danger" %>
+    </div>
+  <% end %>
 <% end %>

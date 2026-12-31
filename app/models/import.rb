@@ -58,7 +58,8 @@ class Import < ApplicationRecord
     "Dynasties" => [ "Dynasty name" ], "Dynasty members" => [ "Dynasty", "Sim", "Role" ],
     "Dynasty relationships" => [ "Dynasty", "Relationship", "Other dynasty" ], "Mods & CC" => [ "Name", "Type", "Category" ],
     "Relationships" => [ "Sim", "Relationship", "Other Sim" ], "To-do" => [ "To-do", "Kind", "About" ],
-    "Holidays" => [ "Holiday name", "Season", "Day" ]
+    "Holidays" => [ "Holiday name", "Season", "Day" ],
+    "Graveyard" => [ "Name", "Kind", "Cause" ]
   }.freeze
 
   belongs_to :user

@@ -25,6 +25,6 @@ class ClubMembershipsController < ApplicationController
   private
 
   def available_sims
-    @club.game_save.sims.where.not(id: @club.club_memberships.select(:sim_id))
+    @club.game_save.sims.living.where.not(id: @club.club_memberships.select(:sim_id))
   end
 end

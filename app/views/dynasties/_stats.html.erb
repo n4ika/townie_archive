@@ -11,7 +11,7 @@
 
 <dl class="scraps <%= levels ? "scraps-7" : "scraps-6" %>">
   <%= scrap "Dynasties", total, paper: "light-pink", note: "in this save" %>
-  <%= scrap "Members", members, paper: "yellow", note: "#{share(members, Current.user.open_save.sims.count)} of all Sims",
+  <%= scrap "Members", members, paper: "yellow", note: "#{share(members, Current.user.open_save.sims.living.count)} of all Sims",
         path: (sims_path(dynasty: "any", anchor: "list") if members.positive?) %>
   <%= scrap "Largest dynasty", largest, paper: "sky",
         note: biggest_dynasty&.name || (largest.zero? ? "no members yet" : "#{biggest.size} dynasties tie"),

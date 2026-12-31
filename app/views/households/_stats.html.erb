@@ -2,7 +2,7 @@
 <% townies = total - households.on_a_lot.count %>
 <% ea_families = households.where(ea_family: true).count %>
 <% sims = Sim.where(household: households).count %>
-<% pets = Pet.where(household: households).count %>
+<% pets = Pet.where(household: households).living.count %>
 <% average = households.average(:funds)&.round %>
 <% generation = households.maximum(:generation) %>
 <% newest = households.where(generation: generation).pluck(:name) %>

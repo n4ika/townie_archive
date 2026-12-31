@@ -64,7 +64,7 @@ module ClubsHelper
   # Members come first, since one of them is the likeliest leader
   def leader_options(club)
     member_ids = club.club_memberships.map(&:sim_id)
-    members, others = club.game_save.sims.by_name.partition { |sim| member_ids.include?(sim.id) }
+    members, others = club.game_save.sims.living.or(club.game_save.sims.where(id: club.leader_id)).by_name.partition { |sim| member_ids.include?(sim.id) }
     groups = { "Members" => members, "Other Sims" => others }.reject { |_, sims| sims.empty? }
 
     grouped_options_for_select(groups.transform_values { |sims| sims.map { |sim| [ sim.name, sim.id ] } }, club.leader_id)
