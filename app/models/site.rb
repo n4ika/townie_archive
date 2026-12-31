@@ -2,7 +2,7 @@
 module Site
   NAME = "Townie Archive"
   URL = "https://towniearchive.com"
-  TAGLINE = "Your tracker for saves and forever worlds"
+  TAGLINE = "A place for you to track and manage your forever worlds"
   MAKER = "Nothing Serious"
   MAKER_URL = "https://nothingserious.online"
 
