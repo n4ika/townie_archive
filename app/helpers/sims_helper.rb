@@ -1,4 +1,15 @@
 module SimsHelper
+  # "Barista, Retail Employee", for lists
+  def jobs_in_words(sim)
+    [ career_name(sim), sim.second_career&.name ].compact.join(", ")
+  end
+
+  # "Retail Employee", with small letters after it for anything that isn't part-time
+  def second_job_fact(sim)
+    job = sim.second_career
+    safe_join([ job.name, (tag.small(job.kind) unless job.part_time?) ].compact, " ") if job
+  end
+
   # "Young adult · She / her"
   def sim_summary(sim)
     [ sim.age.humanize, sim.pronouns ].compact.join(" · ")
@@ -62,9 +73,10 @@ module SimsHelper
   end
 
   # Each option says which ages can take it, so the form can offer only what fits the Sim's age
-  def career_options(selected)
+  # The second job's menu has part-time jobs first, because they're the ones the game allows.
+  def career_options(selected, first: nil)
     careers = Career.for_player(Current.user, keep: selected.to_i).jobs.order(:position).group_by(&:kind)
-    groups = Career::JOB_KINDS.filter_map { |kind| [ kind, careers[kind].map { |career| career_option(career) } ] if careers[kind] }
+    groups = [ first, *Career::JOB_KINDS ].compact.uniq.filter_map { |kind| [ kind, careers[kind].map { |career| career_option(career) } ] if careers[kind] }
 
     grouped_options_for_select(groups, selected)
   end
@@ -87,19 +99,17 @@ module SimsHelper
   # Without Discover University, only for a Sim who already has something there
   def show_university?(sim) = sim.grown_up? && (sim.studying? || Current.user.pack_on?(PackChoices::UNIVERSITY_PACK))
 
-  def university_status_options = Sim.university_statuses.keys.map { |status| [ status.humanize, status ] }
+  # Someone with a degree can't be Not enrolled, so it isn't in their menu
+  def university_status_options(sim = nil)
+    statuses = Sim.university_statuses.keys
+    statuses -= [ "not_enrolled" ] if sim&.persisted? && sim.earned_degrees.exists?
+    statuses.map { |status| [ status.humanize, status ] }
+  end
   def university_options = Sim::UNIVERSITIES.invert.to_a
 
   # Each degree says where it's distinguished, so the checkbox only shows when it applies
   def degree_options(selected)
     options_for_select(Degree.order(:position).map { |degree| [ degree.name, degree.id, { data: { distinguished_at: degree.distinguished_at.join(" ") } } ] }, selected)
-  end
-
-  # "Enrolled · Foxbury Institute"
-  # "Distinguished, with honors"
-  def degree_note(sim)
-    notes = [ ("distinguished" if sim.distinguished?), ("with honors" if sim.honors?) ].compact
-    notes.join(", ").upcase_first.presence
   end
 
   def career_option(career)

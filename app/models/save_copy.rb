@@ -77,6 +77,7 @@ class SaveCopy
 
     copy(SimTrait.where(sim_id: sims.keys)) { |sim_trait| { sim_id: sims[sim_trait.sim_id] } }
     copy(SimSkill.where(sim_id: sims.keys)) { |sim_skill| { sim_id: sims[sim_skill.sim_id] } }
+    copy(EarnedDegree.where(sim_id: sims.keys)) { |degree| { sim_id: sims[degree.sim_id] } }
     @relationships = copy(Relationship.where(sim_id: sims.keys)) { |row| { sim_id: sims[row.sim_id], other_sim_id: sims[row.other_sim_id] } }
 
     copy(SmallBusiness.where(game_save_id: original.id)) do |business|

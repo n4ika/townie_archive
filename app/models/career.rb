@@ -14,6 +14,7 @@ class Career < ApplicationRecord
   validates :name, :kind, :pack, presence: true
 
   def self_employed? = name == SELF_EMPLOYED
+  def part_time? = kind == "Part-time"
   def activity? = kind.in?(ACTIVITY_KINDS)
   def fits?(age) = ages.include?(age.to_s)
 

@@ -19,7 +19,7 @@ class ImportPlan
   def initialize(import)
     @import = import
     @save = import.game_save
-    @homes, @sims, @pets, @problems, @sim_details = [], [], [], [], []
+    @homes, @sims, @pets, @problems, @sim_details, @earned_degrees = [], [], [], [], [], []
     @shared = {} # problems that several rows can have, by key
     @repeated = Hash.new { |repeated, kind| repeated[kind] = [] } # names that are already in the save
 
@@ -29,6 +29,7 @@ class ImportPlan
     import.rows_of("pets").each { |row| plan_pet(row) }
     plan_backup
     plan_relationships
+    plan_degrees
     report_repeats
   end
 
@@ -148,7 +149,7 @@ class ImportPlan
       game_save: @save, first_name: first_name, last_name: last_name, pronouns: row["pronouns"],
       age: choice(row, "age", "Age", ages, otherwise: "It will be Young adult.") || "young_adult",
       life_state: choice(row, "life_state", "Life state", life_states, otherwise: "It will be Sim.") || "Sim",
-      career: job, school_activity: activity, occupation: row["occupation"],
+      career: job, second_career: choice(row, "second_career", "Second job", careers) || nil, school_activity: activity, occupation: row["occupation"],
       university_status: choice(row, "university_status", "University", university_statuses, otherwise: "It will be Not enrolled.") ||
         (row["university"] || row["degree"] ? "enrolled" : "not_enrolled"),
       university: choice(row, "university", "School", universities), degree: choice(row, "degree", "Degree", degrees),
@@ -159,6 +160,8 @@ class ImportPlan
     return unless valid?(row, sim)
 
     @sims << member = Member.new(sim, home_called(row["household"]))
+    finished = sim.finish_degree
+    @earned_degrees << [ member, finished ] if finished
     plan_details(row, member)
     sims_by_name[key_for(name)] ||= member
     sims_by_name[key_for("#{name} ##{row["id"]}")] = member if row["id"]

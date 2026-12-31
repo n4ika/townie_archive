@@ -6,7 +6,7 @@ module ImportPlan::Details
 
   private
 
-  def details_additions = { "relationship" => @relationships.size }
+  def details_additions = { "relationship" => @relationships.size, "degree" => @earned_degrees.size }
 
   # Called for each new Sim, once it's in the plan
   def plan_details(row, member)
@@ -72,6 +72,22 @@ module ImportPlan::Details
     @relationships << [ other, sim, type, row["Automatic"] == "Yes" ]
   end
 
+  # Only for Sims this import adds. The ones already in the save keep the degrees they have.
+  def plan_degrees
+    @import.backup_rows("Degrees").each do |row|
+      next unless row["Sim"]
+
+      member = sim_called(row["Sim"]) || missing(row, "Sim", row["Sim"], "Their degree will be skipped.")
+      school = choice(row, "School", "School", universities)
+      degree = choice(row, "Degree", "Degree", degrees)
+      next unless member.is_a?(ImportPlan::Member) && (school || degree)
+
+      member.record.university_status = "graduated" if member.record.university_not_enrolled? && member.record.grown_up?
+      @earned_degrees << [ member, { university: school, degree_id: degree&.id, honors: yes?(row, "Honors", "Honors"),
+                                     distinguished: yes?(row, "Distinguished", "Distinguished") && degree&.distinguished_at?(school) || false } ]
+    end
+  end
+
   # Two Sims who were here before keep the relationships they have, and can get new kinds.
   # A name with a number is one of several from an export, so we can't tell who it is here.
   def existing_ties
@@ -105,5 +121,8 @@ module ImportPlan::Details
     SimTrait.insert_all!(traits) if traits.any?
     SimSkill.insert_all!(skills) if skills.any?
     Relationship.insert_all!(ties) if ties.any?
+
+    degrees = @earned_degrees.map { |member, earned| earned.merge(sim_id: member.id) }
+    EarnedDegree.insert_all!(degrees) if degrees.any?
   end
 end

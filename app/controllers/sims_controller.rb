@@ -10,7 +10,7 @@ class SimsController < ApplicationController
     @sims = Current.user.open_save.sims.living
     @filters = params.slice(*FILTERS).permit(*FILTERS)
     @results = paginate(@sims.matching(@filters).by_name)
-               .with_photos.includes(:career, :clubs, dynasty_membership: :dynasty, household: { save_lot: { lot: :world } })
+               .with_photos.includes(:career, :second_career, :clubs, dynasty_membership: :dynasty, household: { save_lot: { lot: :world } })
   end
 
   def show
@@ -69,7 +69,7 @@ class SimsController < ApplicationController
 
   def sim_params
     params.expect(sim: [ *%i[first_name last_name pronouns age life_state
-                             career_id school_activity_id university_status university degree_id distinguished honors occupation aspiration_id household_id household_choice new_household_name creator notes],
+                             career_id second_career_id school_activity_id university_status university degree_id distinguished honors occupation aspiration_id household_id household_choice new_household_name creator notes],
                          trait_ids: [] ])
   end
 end

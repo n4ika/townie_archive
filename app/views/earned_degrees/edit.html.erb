@@ -1,0 +1,7 @@
+<%= render "shared/modal", title: "Change degree", subtitle: @sim.name do %>
+  <%= render "earned_degrees/form", earned_degree: @earned_degree %>
+
+  <div class="dialog-remove">
+    <%= button_to "Remove degree", sim_earned_degree_path(@sim, @earned_degree), method: :delete, class: "button button-danger" %>
+  </div>
+<% end %>

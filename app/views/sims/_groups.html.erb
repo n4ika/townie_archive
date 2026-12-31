@@ -104,21 +104,5 @@
     <% end %>
   </section>
 
-  <% if show_university?(sim) %>
-    <section class="card">
-      <div class="card-heading">
-        <h2>University</h2>
-        <%= link_to "Change", edit_sim_section_path(sim, "university"), class: "text-link", data: { turbo_frame: "modal" }, aria: { label: "Change university" } %>
-      </div>
-      <% if sim.studying? %>
-        <%= facts "Status" => sim.university_status.humanize,
-              "School" => sim.university_name || "Not set",
-              "Degree" => safe_join([ sim.degree&.name || "Not set", (tag.small(degree_note(sim)) if degree_note(sim)) ].compact, " "),
-              "Activity" => (sim.school_activity&.name || "None" if sim.university_enrolled?) %>
-      <% else %>
-        <p><strong>Not enrolled</strong></p>
-        <p class="text-muted text-small">Set <%= sim.first_name %> as enrolled or graduated to add a school and degree.</p>
-      <% end %>
-    </section>
-  <% end %>
+  <%= render "sims/university_card", sim: sim if show_university?(sim) %>
 </div>

@@ -3,7 +3,7 @@ class ClubMembershipsController < ApplicationController
   include ClubPopups
 
   def new
-    @sims = available_sims.by_name.includes(:household, :career)
+    @sims = available_sims.by_name.includes(:household, :career, :second_career)
   end
 
   def create

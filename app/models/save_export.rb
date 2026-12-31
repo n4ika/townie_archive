@@ -17,7 +17,7 @@ class SaveExport
   # { tab name => rows }, with the headings as the first row
   def tabs
     {
-      "About this save" => about, "Households" => household_rows, "Sims" => sim_rows, "Relationships" => relationship_rows, "Pets" => pet_rows,
+      "About this save" => about, "Households" => household_rows, "Sims" => sim_rows, "Relationships" => relationship_rows, "Degrees" => degree_rows, "Pets" => pet_rows,
       "Lots" => lot_rows, "Units" => unit_rows, "Small businesses" => business_rows,
       "Clubs" => club_rows, "Club members" => club_member_rows,
       "Dynasties" => dynasty_rows, "Dynasty members" => dynasty_member_rows,
@@ -30,7 +30,7 @@ class SaveExport
 
   # Loaded once each, because several tabs use them
   def households = @households ||= @game_save.households.by_name.includes(:all_pets, :unit).to_a
-  def sims = @sims ||= @game_save.sims.by_name.includes(:career, :school_activity, :degree, :aspiration, :traits, :sim_skills).to_a
+  def sims = @sims ||= @game_save.sims.by_name.includes(:career, :second_career, :school_activity, :degree, :aspiration, { earned_degrees: :degree }, :traits, :sim_skills).to_a
   def clubs = @clubs ||= @game_save.clubs.sorted("name").includes(:requirements, :activities, :club_memberships, :hangout_lot_type).to_a
   def dynasties = @dynasties ||= @game_save.dynasties.sorted("name").includes(:dynasty_memberships).to_a
 
@@ -72,6 +72,7 @@ class SaveExport
       [ "Lot names", "Every tab uses the lot's name in the game. If you renamed it, your name is on the Lots tab." ],
       [ "Names with a number", "Two things share that name. The number matches the ID column on their own tab." ],
       [ "Relationships", "Each row reads: Sim is Other Sim's relationship. Cosima · Child · Odessa means Cosima is Odessa's child. Automatic ones were worked out from the others." ],
+      [ "Degrees", "Every degree a Sim has earned. The Sims tab has what they're studying now." ],
       [ "Mods & CC", "Your whole library, with what this save needs and where it's used." ]
     ]
   end
@@ -91,12 +92,12 @@ class SaveExport
         sim.career&.name || "No career", sim.aspiration&.name, household_names[sim.household_id], sim.notes,
         sim.occupation, sim.school_activity&.name, sim.university_status.humanize, sim.university_name,
         sim.degree&.name, yes_no(sim.distinguished?), yes_no(sim.honors?),
-        list(sim.traits.map(&:name)), list(sim.sim_skills.map { |row| "#{row.skill.name} #{row.level}" }), sim.creator, sim.id ]
+        list(sim.traits.map(&:name)), list(sim.sim_skills.map { |row| "#{row.skill.name} #{row.level}" }), sim.creator, sim.second_career&.name, sim.id ]
     end
 
     [ [ "First name", "Last name", "Pronouns", "Age", "Life state", "Career", "Aspiration",
         "Household", "Notes", "Occupation", "School activity", "University", "School", "Degree", "Distinguished", "Honors",
-        "Traits", "Skills", "Creator", "ID" ], *rows ]
+        "Traits", "Skills", "Creator", "Second job", "ID" ], *rows ]
   end
 
   # Each pair once, reading "Sim is Other Sim's Relationship": Cosima Hartwell · Child · Odessa Hartwell
@@ -106,6 +107,15 @@ class SaveExport
     end
 
     [ [ "Sim", "Relationship", "Other Sim", "Automatic" ], *rows.sort ]
+  end
+
+  # Every degree a Sim has earned. What they're studying now is on the Sims tab.
+  def degree_rows
+    rows = sims.flat_map do |sim|
+      sim.earned_degrees.map { |earned| [ sim_names[sim.id], earned.university_name, earned.degree&.name, yes_no(earned.distinguished?), yes_no(earned.honors?) ] }
+    end
+
+    [ [ "Sim", "School", "Degree", "Distinguished", "Honors" ], *rows ]
   end
 
   def pet_rows

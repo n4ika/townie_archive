@@ -134,19 +134,20 @@ class Dashboard
 
   def student_count(status) = sims.where(university_status: status).count
 
-  # Enrolled and graduated Sims
+  # Enrolled and graduated Sims, once under each degree they're studying or have earned
   def sims_by_degree(all: false)
-    counts = sims.where.not(university_status: "not_enrolled").left_joins(:degree).group("degrees.name").count
-    top_rows(counts.transform_keys { |name| name || "Degree not set" }, other: "Other degrees", all: all)
+    names = Degree.pluck(:id, :name).to_h
+    top_rows(students_by(:degree_id).transform_keys { |id| names[id] || "Degree not set" }, other: "Other degrees", all: all)
   end
 
   def sims_by_university
-    counts = sims.where.not(university_status: "not_enrolled").group(:university).count
-    counts.map { |school, count| [ Sim::UNIVERSITIES[school] || "School not set", count ] }.sort_by { |name, count| [ -count, name ] }
+    students_by(:university).map { |school, count| [ Sim::UNIVERSITIES[school] || "School not set", count ] }.sort_by { |name, count| [ -count, name ] }
   end
 
+  # A Sim with two jobs counts under both
   def sims_by_career(all: false)
-    counts = sims.left_joins(:career).group("careers.name").count
+    second_jobs = sims.joins(:second_career).group("careers.name").count
+    counts = sims.left_joins(:career).group("careers.name").count.merge(second_jobs) { |_, first, second| first + second }
     top_rows(counts.transform_keys { |name| name || "No career" }, other: "Other careers", all: all)
   end
 
@@ -221,6 +222,16 @@ class Dashboard
   end
 
   private
+
+  # { degree ID or school => how many Sims are studying it or have earned it }. Nil is for those who haven't chosen one.
+  def students_by(column)
+    students = sims.where.not(university_status: "not_enrolled")
+    studying = students.where(university_status: "enrolled").pluck(:id, column)
+    earned = EarnedDegree.where(sim_id: students.select(:id)).pluck(:sim_id, column)
+    undecided = (students.pluck(:id) - (studying + earned).map(&:first)).map { |id| [ id, nil ] }
+
+    (studying + earned + undecided).uniq.map(&:last).tally
+  end
 
   def ranked(counts, all)
     rows = counts.sort_by { |name, count| [ -count, name ] }

@@ -32,6 +32,6 @@
   <% end %>
   <td class="cell-wide">
     <span><%= local_assigns[:statuses]&.dig(sim.id) || sim.relationship_status %></span>
-    <small><%= career_name(sim) %></small>
+    <small><%= jobs_in_words(sim) %></small>
   </td>
 </tr>

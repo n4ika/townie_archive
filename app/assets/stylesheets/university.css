@@ -4,3 +4,8 @@
 .university-fields .checkbox-row { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-6); }
 .university-fields[hidden], .university-fields [hidden] { display: none; }
 .university-fields.university-fields-alone { padding: 0; border-top: 0; }
+
+/* The card on a Sim's page, with their degrees */
+.university-card h3 { margin-top: var(--space-3); }
+.degree-list .chips { margin-top: 6px; }
+.add-degree { padding-top: var(--card-space); }

@@ -28,6 +28,57 @@ class CareersAndActivitiesTest < ActionDispatch::IntegrationTest
     assert_select ".size-warning", text: /doesn't allow/, count: 0
   end
 
+  test "young adults and older can have a second job" do
+    odessa = sims(:odessa) # an elder
+    retail = Career.create!(name: "Retail Employee", kind: "Part-time", pack: "Base Game", ages: %w[teen young_adult adult elder])
+    patch sim_section_url(odessa, "basics"), params: { sim: { career_id: careers(:barista).id, second_career_id: retail.id } }
+    assert_equal [ careers(:barista), retail ], odessa.reload.careers
+    get sim_url(odessa)
+    assert_select ".facts div", /Second job\s*Retail Employee/
+    assert_select ".size-warning", text: /two jobs/, count: 0
+
+    [ { career: retail.id }, { career: careers(:barista).id } ].each do |filter|
+      get sims_url, params: filter
+      assert_select "tbody tr", /Odessa.*Barista, Retail Employee/m
+    end
+    get root_url
+    assert_select ".bar-list li", /Barista\s*1/
+    assert_select ".bar-list li", /Retail Employee\s*1/
+
+    odessa.update!(career: nil)
+    assert_equal [ retail, nil ], [ odessa.career, odessa.second_career ], "the second job takes the first one's place"
+    odessa.update!(second_career: retail)
+    assert_nil odessa.second_career, "never the same job twice"
+    @mira.update!(career: careers(:barista), second_career: retail)
+    assert_nil @mira.second_career, "teens only have one"
+    assert_not odessa.update(second_career: careers(:drama_club))
+  end
+
+  test "two jobs the game wouldn't allow get a reminder, and dismissing it covers every Sim" do
+    odessa = sims(:odessa)
+    odessa.update!(career: careers(:education), second_career: careers(:barista))
+    get sim_url(odessa)
+    warning = css_select(".dismissible").find { |box| box.text.include?("two jobs") }
+    post dismissed_warnings_url, params: warning.css("input[type=hidden]").to_h { |input| [ input["name"], input["value"] ] }.slice("key", "situation")
+
+    other = game_saves(:one).sims.create!(first_name: "Juno", age: "adult", career: careers(:education), second_career: careers(:barista))
+    [ odessa, other ].each do |sim|
+      get sim_url(sim)
+      assert_select ".size-warning", text: /two jobs/, count: 0
+    end
+  end
+
+  test "a second job comes in from a spreadsheet and goes out in an export" do
+    save = users(:one).game_saves.create!(name: "Fresh save")
+    users(:one).update!(current_game_save: save)
+    rows = [ [ "First name", "Career", "Second job" ], [ "Pip", "Education", "Barista" ] ]
+    Import.start(users(:one), "tracker.xlsx", { "Sims" => rows.each.with_index(1).map { |cells, number| [ number, cells ] } }).plan.save!
+    assert_equal [ careers(:education), careers(:barista) ], save.sims.sole.careers
+
+    sims = SaveExport.new(save).send(:sim_rows)
+    assert_equal "Barista", sims.last[sims.first.index("Second job")]
+  end
+
   test "an activity can't be a career, or the other way round" do
     assert_not @mira.update(career: careers(:drama_club))
     assert_not @mira.reload.update(school_activity: careers(:barista))

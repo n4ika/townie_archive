@@ -9,6 +9,14 @@
       <%= form.label :occupation, "What do they do? (optional)" %>
       <%= form.text_field :occupation, maxlength: 100, placeholder: "e.g. Florist" %>
     </div>
+    <%# For young adults and older who have a job %>
+    <div data-age-options-target="grownUp">
+      <div class="field" data-career-target="second">
+        <%= form.label :second_career_id, "Second job (optional)" %>
+        <%= form.select :second_career_id, career_options(sim.second_career_id, first: "Part-time"), { include_blank: "None" },
+              data: { age_options_target: "menu", career_target: "secondMenu" } %>
+      </div>
+    </div>
     <div class="field" data-age-options-target="schoolAge">
       <%= form.label :school_activity_id, "After-school activity", for: "sim_school_activity_id_after_school" %>
       <%= form.select :school_activity_id, activity_options(sim.school_activity_id, "After-school activity"), { include_blank: "None" },

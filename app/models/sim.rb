@@ -15,14 +15,16 @@ class Sim < ApplicationRecord
   belongs_to :game_save
   belongs_to :household, optional: true
   belongs_to :career, optional: true
+  belongs_to :second_career, class_name: "Career", optional: true # for young adults and older
   belongs_to :school_activity, class_name: "Career", optional: true
-  belongs_to :degree, optional: true
+  belongs_to :degree, optional: true # what they're studying now
   belongs_to :aspiration, optional: true
   has_many :club_memberships
   has_many :clubs, through: :club_memberships
   has_many :led_clubs, class_name: "Club", foreign_key: :leader_id, inverse_of: :leader
   has_one :dynasty_membership
   has_one :dynasty, through: :dynasty_membership
+  has_many :earned_degrees, -> { order(:id) }, inverse_of: :sim # removed with them by the database
   has_many :small_businesses, foreign_key: :owner_id, inverse_of: :owner
   has_many :sim_traits, dependent: :delete_all
   has_many :traits, -> { order(:name) }, through: :sim_traits
@@ -71,16 +73,22 @@ class Sim < ApplicationRecord
 
   # A typed-in job is only for the self-employed.
   before_validation { self.occupation = nil unless career&.self_employed? }
+  before_validation :tidy_second_job
   before_validation :tidy_university
 
   validates :first_name, presence: true
   validates :first_name, :last_name, :pronouns, :occupation, length: { maximum: 100 }
   validates :life_state, inclusion: { in: LIFE_STATES }
   validates :career, presence: true, if: :career_id
+  validates :second_career, presence: true, if: :second_career_id
   validates :school_activity, presence: true, if: :school_activity_id
   validate :jobs_and_activities_in_their_place
   validates :aspiration, presence: true, if: :aspiration_id
   validate :household_is_in_the_same_save, if: -> { household_id && household_id_changed? }
+
+  # Graduating puts what they were studying with their other degrees
+  before_save -> { @finished_degree = finish_degree }
+  after_save :add_finished_degree, if: -> { @finished_degree }
 
   # Their home business comes with them
   after_save -> { SaveLot.mark_home_business(household&.save_lot_id) }, if: :saved_change_to_household_id?
@@ -140,7 +148,9 @@ class Sim < ApplicationRecord
     sims = case filters[:university].presence
     when nil then sims
     when *university_statuses.keys then sims.where(university_status: filters[:university])
-    when *UNIVERSITIES.keys then sims.where.not(university_status: "not_enrolled").where(university: filters[:university])
+    when *UNIVERSITIES.keys then 
+      sims.where.not(university_status: "not_enrolled")
+          .where("sims.university = :school OR sims.id IN (SELECT sim_id FROM earned_degrees WHERE university = :school)", school: filters[:university])
     else sims
     end
 
@@ -155,13 +165,18 @@ class Sim < ApplicationRecord
     when nil then sims
     when "employed" then sims.grown_up.where.not(career_id: nil)
     when "none" then sims.where(career_id: nil)
-    else sims.where(career_id: filters[:career])
+    else sims.where("sims.career_id = :career OR sims.second_career_id = :career", career: filters[:career].to_i)
     end
   end
 
-  # The job and activity the game wouldn't allow at this age, for a warning. Mods can allow them, so they still save.
+  def careers = [ career, second_career ].compact
+
+  # In the game, two jobs both have to be part-time. Mods can allow others, so they still save.
+  def jobs_need_mods? = careers.many? && !careers.all?(&:part_time?)
+
+  # The jobs and activity the game wouldn't allow at this age, for a warning. Mods can allow them, so they still save.
   def misfits
-    [ career, school_activity ].compact.reject { |choice| choice.fits?(age) }
+    [ *careers, school_activity ].compact.reject { |choice| choice.fits?(age) }
   end
 
   validate :traits_go_together, on: :create
@@ -272,6 +287,15 @@ class Sim < ApplicationRecord
   def studying? = university_enrolled? || university_graduated?
   def university_name = UNIVERSITIES[university]
 
+  # The school and degree a graduated Sim just finished, taken off the Sim to go with their other degrees. Nothing if there isn't one.
+  def finish_degree
+    return unless university_graduated? && (degree || university)
+
+    finished = { university: university, degree_id: degree_id, distinguished: distinguished, honors: honors }
+    self.university = self.degree = nil
+    self.distinguished = self.honors = false
+    finished
+  end
 
   def name
     [ first_name, last_name ].compact.join(" ")
@@ -295,10 +319,23 @@ class Sim < ApplicationRecord
     errors.add(:base, Trait.clash_sentence(clashes)) if clashes.any?
   end
 
-  # Not enrolled means no school or degree. Distinguished only where the school specializes in the degree.
+  # Only for young adults and older, and never the same job twice. With no first job, the second one takes its place.
+  def tidy_second_job
+    self.career, self.second_career = second_career, nil if career.nil? && second_career
+    self.second_career = nil if !grown_up? || second_career == career
+  end
+
+  def add_finished_degree
+    degree = earned_degrees.find_or_initialize_by(@finished_degree.slice(:university, :degree_id))
+    degree.update!(@finished_degree)
+    @finished_degree = nil
+  end
+
+  # Not enrolled means no school or degree, so anyone who has earned one is Graduated instead. Distinguished only where the school specializes in the degree.
   # University is for young adults and older, and its activities only while enrolled
   def tidy_university
     self.university_status = "not_enrolled" unless grown_up?
+    self.university_status = "graduated" if grown_up? && university_not_enrolled? && persisted? && earned_degrees.exists?
     self.university = self.degree = nil if university_not_enrolled?
     self.distinguished = false unless degree&.distinguished_at?(university)
     self.honors = false unless university_graduated?
@@ -307,6 +344,7 @@ class Sim < ApplicationRecord
 
   def jobs_and_activities_in_their_place
     errors.add(:career, "must be a job. Choose activities under School activity.") if career&.activity?
+    errors.add(:second_career, "must be a job") if second_career&.activity?
     errors.add(:school_activity, "must be an after-school or university activity") if school_activity && !school_activity.activity?
   end
 

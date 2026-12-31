@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_30_001400) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_30_001500) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -189,6 +189,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_001400) do
     t.index ["dynasty_id", "other_id"], name: "index_dynasty_relationships_on_dynasty_id_and_other_id", unique: true
     t.index ["other_id"], name: "index_dynasty_relationships_on_other_id"
     t.check_constraint "dynasty_id < other_id", name: "dynasty_relationships_in_order"
+  end
+
+  create_table "earned_degrees", force: :cascade do |t|
+    t.bigint "sim_id", null: false
+    t.bigint "degree_id"
+    t.string "university"
+    t.boolean "distinguished", default: false, null: false
+    t.boolean "honors", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["degree_id"], name: "index_earned_degrees_on_degree_id"
+    t.index ["sim_id"], name: "index_earned_degrees_on_sim_id"
   end
 
   create_table "feedbacks", force: :cascade do |t|
@@ -494,12 +506,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_001400) do
     t.boolean "distinguished", default: false, null: false
     t.boolean "honors", default: false, null: false
     t.string "creator"
+    t.bigint "second_career_id"
     t.index ["aspiration_id"], name: "index_sims_on_aspiration_id"
     t.index ["career_id"], name: "index_sims_on_career_id"
     t.index ["degree_id"], name: "index_sims_on_degree_id"
     t.index ["game_save_id"], name: "index_sims_on_game_save_id"
     t.index ["household_id"], name: "index_sims_on_household_id"
     t.index ["school_activity_id"], name: "index_sims_on_school_activity_id"
+    t.index ["second_career_id"], name: "index_sims_on_second_career_id"
   end
 
   create_table "skills", force: :cascade do |t|
@@ -634,6 +648,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_001400) do
   add_foreign_key "dynasty_memberships", "sims", on_delete: :cascade
   add_foreign_key "dynasty_relationships", "dynasties", column: "other_id", on_delete: :cascade
   add_foreign_key "dynasty_relationships", "dynasties", on_delete: :cascade
+  add_foreign_key "earned_degrees", "degrees"
+  add_foreign_key "earned_degrees", "sims", on_delete: :cascade
   add_foreign_key "feedbacks", "users", on_delete: :cascade
   add_foreign_key "game_saves", "households", column: "default_rental_owner_id", on_delete: :nullify
   add_foreign_key "game_saves", "users"
@@ -673,6 +689,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_001400) do
   add_foreign_key "sims", "aspirations"
   add_foreign_key "sims", "careers"
   add_foreign_key "sims", "careers", column: "school_activity_id"
+  add_foreign_key "sims", "careers", column: "second_career_id"
   add_foreign_key "sims", "degrees"
   add_foreign_key "sims", "game_saves"
   add_foreign_key "sims", "households", on_delete: :nullify

@@ -1,0 +1,47 @@
+<%# What they're studying now, and every degree they've earned %>
+<% degrees = sim.earned_degrees.includes(:degree).to_a %>
+<% add_path = new_sim_earned_degree_path(sim) %>
+<section class="card university-card">
+  <div class="card-heading">
+    <h2>University</h2>
+    <%= link_to "Change", edit_sim_section_path(sim, "university"), class: "text-link", data: { turbo_frame: "modal" }, aria: { label: "Change university" } %>
+  </div>
+
+  <% if sim.university_enrolled? %>
+    <%= facts "Status" => "Enrolled",
+          "School" => sim.university_name || "Not set",
+          "Degree" => safe_join([ sim.degree&.name || "Not set", (tag.small("Distinguished") if sim.distinguished?) ].compact, " "),
+          "Activity" => sim.school_activity&.name || "None" %>
+  <% elsif sim.university_graduated? %>
+    <p><strong>Graduated</strong></p>
+    <% if degrees.empty? %><p class="text-muted text-small">Add the degree <%= sim.first_name %> earned, or more than one.</p><% end %>
+  <% else %>
+    <p><strong>Not enrolled</strong></p>
+    <p class="text-muted text-small">Set <%= sim.first_name %> as enrolled or graduated to add a school and degree.</p>
+  <% end %>
+
+  <% if degrees.any? %>
+    <% if sim.university_enrolled? %><h3>Degrees earned</h3><% end %>
+    <ul class="row-list striped degree-list">
+      <% degrees.each do |earned| %>
+        <li>
+          <div>
+            <strong><%= earned.name %></strong>
+            <small><%= earned.university_name || "School not set" %></small>
+            <% if earned.distinguished? || earned.honors? %>
+              <p class="chips">
+                <% if earned.distinguished? %><span class="chip chip-green">Distinguished</span><% end %>
+                <% if earned.honors? %><span class="chip chip-green">Honors</span><% end %>
+              </p>
+            <% end %>
+          </div>
+          <%= link_to "Change", edit_sim_earned_degree_path(sim, earned), class: "text-link", data: { turbo_frame: "modal" }, aria: { label: "Change #{earned.name}" } %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <% if sim.university_graduated? || degrees.any? %>
+    <p class="add-degree"><%= link_to "Add a degree", add_path, class: "text-link", data: { turbo_frame: "modal" } %></p>
+  <% end %>
+</section>

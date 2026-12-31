@@ -1,0 +1,36 @@
+<%= form_with model: [ earned_degree.sim, earned_degree ], class: "form form-wide", data: { controller: "university" } do |form| %>
+  <% if earned_degree.errors.any? %>
+    <ul role="alert" class="form-errors">
+      <% earned_degree.errors.full_messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <div class="form-row">
+    <div class="field">
+      <%= form.label :university, "School" %>
+      <%= form.select :university, university_options, { include_blank: "Not set" }, data: { university_target: "school", action: "university#update" } %>
+    </div>
+    <div class="field">
+      <%= form.label :degree_id, "Degree" %>
+      <%= form.select :degree_id, degree_options(earned_degree.degree_id), { include_blank: "Not set" }, data: { university_target: "degree", action: "university#update" } %>
+    </div>
+  </div>
+  <div class="checkbox-row">
+    <div class="checkbox" data-university-target="distinguished">
+      <%= form.check_box :distinguished %>
+      <%= form.label :distinguished, "Distinguished degree" %>
+    </div>
+    <div class="checkbox">
+      <%= form.check_box :honors %>
+      <%= form.label :honors, "Graduated with honors" %>
+    </div>
+  </div>
+  <p class="dialog-hint">Distinguished only shows for degrees the school is known for.</p>
+
+  <div class="dialog-actions">
+    <button type="button" class="button button-secondary" data-action="dialog#close">Cancel</button>
+    <%= form.submit earned_degree.new_record? ? "Add degree" : "Save changes", class: "button button-primary" %>
+  </div>
+<% end %>

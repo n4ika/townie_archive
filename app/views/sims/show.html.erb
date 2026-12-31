@@ -54,9 +54,17 @@
 <% end %>
 
 <% if @sim.misfits.any? %>
-  <%= dismissible_warning :age_fit, @sim, situation: [ @sim.age, @sim.career_id, @sim.school_activity_id ] do %>
+  <%= dismissible_warning :age_fit, @sim, situation: [ @sim.age, @sim.career_id, @sim.school_activity_id, *@sim.second_career_id ] do %>
     <strong><%= @sim.misfits.map { |choice| misfit_sentence(@sim, choice) }.join(" ") %></strong>
     The game doesn't allow this without mods. Change the age or the choice on The basics card, or dismiss this if you use a mod.
+  <% end %>
+<% end %>
+
+<%# About the player, not this Sim, so dismissing it once is enough %>
+<% if @sim.jobs_need_mods? %>
+  <%= dismissible_warning :two_jobs, Current.user, situation: "any" do %>
+    <strong>In the game, a Sim can only have two jobs if both are part-time.</strong>
+    It still saves, for players with mods. Dismiss this and it won't show for any other Sim either.
   <% end %>
 <% end %>
 
@@ -74,6 +82,7 @@
             "Household" => (household_fact(@sim) unless @sim.at_rest?),
             "Lives in" => (link_to(home.world.name, home.world) if home),
             "Career" => career_fact(@sim),
+            "Second job" => second_job_fact(@sim),
             "Aspiration" => aspiration_fact(@sim),
             "After-school activity" => (@sim.school_activity&.name || "None" if @sim.child? || @sim.teen?),
             "Creator" => @sim.creator %>

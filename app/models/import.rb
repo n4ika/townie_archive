@@ -13,7 +13,7 @@ class Import < ApplicationRecord
     "sims" => {
       "first_name" => "First name", "last_name" => "Last name", "full_name" => "First and last name", "pronouns" => "Pronouns",
       "age" => "Age", "life_state" => "Life state", "career" => "Career",
-      "occupation" => "Occupation", "school_activity" => "School activity", "aspiration" => "Aspiration",
+      "occupation" => "Occupation", "second_career" => "Second job", "school_activity" => "School activity", "aspiration" => "Aspiration",
       "university_status" => "University", "university" => "School", "degree" => "Degree", "distinguished" => "Distinguished", "honors" => "Honors", "household" => "Household",
       "traits" => "Traits", "skills" => "Skills",
       "creator" => "Creator", "notes" => "Notes", "id" => "ID from an export"
@@ -30,7 +30,7 @@ class Import < ApplicationRecord
   ALSO_KNOWN_AS = {
     "sims" => {
       "full_name" => %w[name sim simname fullname], "last_name" => %w[surname familyname],
-      "age" => %w[lifestage agegroup], "life_state" => %w[type occult occulttype], "career" => %w[job careertrack], "school_activity" => %w[activity afterschoolactivity universityactivity extracurricular],
+      "age" => %w[lifestage agegroup], "life_state" => %w[type occult occulttype], "career" => %w[job careertrack], "second_career" => %w[secondcareer job2 career2 parttimejob], "school_activity" => %w[activity afterschoolactivity universityactivity extracurricular],
       "university_status" => %w[universitystatus enrolled college], "university" => %w[universityname collegename schoolname], "degree" => %w[major],
       "household" => %w[family householdname], "notes" => %w[note comments comment description],
       "traits" => %w[trait personality personalitytraits], "skills" => %w[skill skilllevels], "creator" => %w[madeby createdby creatorname maker galleryid],
@@ -57,7 +57,7 @@ class Import < ApplicationRecord
     "Small businesses" => [ "Business name", "Owner" ], "Clubs" => [ "Club name" ], "Club members" => [ "Club", "Sim" ],
     "Dynasties" => [ "Dynasty name" ], "Dynasty members" => [ "Dynasty", "Sim", "Role" ],
     "Dynasty relationships" => [ "Dynasty", "Relationship", "Other dynasty" ], "Mods & CC" => [ "Name", "Type", "Category" ],
-    "Relationships" => [ "Sim", "Relationship", "Other Sim" ], "To-do" => [ "To-do", "Kind", "About" ],
+    "Relationships" => [ "Sim", "Relationship", "Other Sim" ], "Degrees" => [ "Sim", "School", "Degree" ], "To-do" => [ "To-do", "Kind", "About" ],
     "Holidays" => [ "Holiday name", "Season", "Day" ],
     "Graveyard" => [ "Name", "Kind", "Cause" ]
   }.freeze

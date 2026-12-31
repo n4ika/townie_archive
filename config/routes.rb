@@ -80,6 +80,7 @@ Rails.application.routes.draw do
     resources :clubs, only: %i[new create], controller: "sim_clubs"
     resource :dynasty, only: %i[new create], controller: "sim_dynasties"
     resources :sections, only: %i[edit update], controller: "sim_sections"
+    resources :earned_degrees, path: "degrees", except: %i[index show]
   end
 
   resources :sims, only: [] do

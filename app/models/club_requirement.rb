@@ -58,7 +58,7 @@ class ClubRequirement < ApplicationRecord
   def met_by?(sim)
     case kind
     when "age" then sim.age == AGES.fetch(value)
-    when "career" then value == ANY_CAREER ? sim.career.present? : sim.career&.name == value
+    when "career" then value == ANY_CAREER ? sim.careers.any? : sim.careers.any? { |career| career.name == value }
     when "relationship" then sim.married? == (value == "Married")
     when "trait" then sim.traits.any? { |trait| trait.name == value }
     when "skill" then sim.sim_skills.any? { |sim_skill| sim_skill.skill.name == value && sim_skill.level >= level.to_i }
