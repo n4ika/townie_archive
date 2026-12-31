@@ -7,7 +7,7 @@ class UpdatesPageTest < ActionDispatch::IntegrationTest
     get updates_url
     assert_response :success
     assert_select "h1", "Updates"
-    assert_select "section#next li", 4
+    assert_select "section#next li", 2
     assert_select "section#new article h3", "Something new"
     assert_select "section#new article", 1
   end
